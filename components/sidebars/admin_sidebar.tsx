@@ -3,10 +3,12 @@
 import React from "react";
 import {
   FiAlertOctagon,
+  FiBarChart2,
   FiBell,
   FiBox,
   FiCheckSquare,
   FiClipboard,
+  FiCpu,
   FiFileText,
   FiHash,
   FiHome,
@@ -42,6 +44,8 @@ const ADMIN_NAV: SidebarNavItem[] = [
   { label: "Stock & Approvals", href: "/admin/stock", icon: FiClipboard },
   { label: "Cycle Counts", href: "/admin/cycle-counts", icon: FiCheckSquare },
   { label: "Alerts & Notifications", href: "/admin/notifications", icon: FiBell },
+  { label: "Valuation & Analytics", href: "/admin/analytics", icon: FiBarChart2 },
+  { label: "Platform & Webhooks", href: "/admin/platform", icon: FiCpu },
   { label: "Staff & Users", href: "/admin/users", icon: FiUserCheck },
 ];
 

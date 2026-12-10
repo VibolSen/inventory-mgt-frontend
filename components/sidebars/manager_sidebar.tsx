@@ -3,6 +3,7 @@
 import React from "react";
 import {
   FiAlertOctagon,
+  FiBarChart2,
   FiBell,
   FiBox,
   FiCheckSquare,
@@ -41,6 +42,7 @@ const MANAGER_NAV: SidebarNavItem[] = [
   { label: "Stock Audit", href: "/manager/stock", icon: FiClipboard },
   { label: "Cycle Counts", href: "/manager/cycle-counts", icon: FiCheckSquare },
   { label: "Alerts & Notifications", href: "/manager/notifications", icon: FiBell },
+  { label: "Valuation & Analytics", href: "/manager/analytics", icon: FiBarChart2 },
 ];
 
 export function ManagerSidebar(props: RoleSidebarProps) {

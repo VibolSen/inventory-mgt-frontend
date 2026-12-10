@@ -1,6 +1,7 @@
 import { ApiResponse, AuthResponse } from "./types";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8085";
+export const API_BASE_URL = API_BASE;
 const ACCESS_TOKEN_KEY = "ims_access_token";
 const REFRESH_TOKEN_KEY = "ims_refresh_token";
 
