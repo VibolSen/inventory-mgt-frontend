@@ -84,6 +84,7 @@ export interface ProductDTO {
   supplierId?: number;
   supplierName?: string;
   status: ProductStatus;
+  bundle?: boolean;
   lowStock: boolean;
   createdAt?: string;
   updatedAt?: string;
@@ -374,4 +375,25 @@ export interface StockAllocationDTO {
   notes?: string;
   resolvedAt?: string;
   createdAt?: string;
+}
+
+export interface BomItemDTO {
+  id: number;
+  parentProductId: number;
+  componentProductId: number;
+  componentSku: string;
+  componentName: string;
+  quantityRequired: number;
+  componentAvailableStock: number;
+  maxKitsFromComponent: number;
+  notes?: string;
+}
+
+export interface BundleSummaryDTO {
+  parentProductId: number;
+  parentSku: string;
+  parentName: string;
+  currentBundleStock: number;
+  buildableQuantity: number;
+  components: BomItemDTO[];
 }

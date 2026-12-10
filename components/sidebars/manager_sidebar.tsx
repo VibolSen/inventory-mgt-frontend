@@ -6,6 +6,7 @@ import {
   FiClipboard,
   FiHash,
   FiHome,
+  FiLayers,
   FiMapPin,
   FiPackage,
   FiRepeat,
@@ -19,6 +20,7 @@ import { SidebarBase, SidebarNavItem } from "./SidebarBase";
 const MANAGER_NAV: SidebarNavItem[] = [
   { label: "Dashboard", href: "/manager/dashboard", icon: FiHome },
   { label: "Products", href: "/manager/products", icon: FiPackage },
+  { label: "Kitting & BOM", href: "/manager/kitting", icon: FiLayers },
   { label: "Categories", href: "/manager/categories", icon: FiTag },
   { label: "Suppliers", href: "/manager/suppliers", icon: FiBox },
   { label: "Warehouses", href: "/manager/warehouses", icon: FiMapPin },
