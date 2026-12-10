@@ -1,0 +1,43 @@
+"use client";
+
+import React from "react";
+
+const STATUS_STYLES: Record<string, string> = {
+  ACTIVE: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  APPROVED: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  PAID: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  FULLY_RECEIVED: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  RECEIVING: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  PENDING: "bg-amber-50 text-amber-700 border-amber-200",
+  PENDING_APPROVAL: "bg-amber-50 text-amber-700 border-amber-200",
+  PARTIALLY_RECEIVED: "bg-sky-50 text-sky-700 border-sky-200",
+  HELD: "bg-amber-50 text-amber-700 border-amber-200",
+  ADJUSTMENT: "bg-indigo-50 text-indigo-700 border-indigo-200",
+  SALE: "bg-violet-50 text-violet-700 border-violet-200",
+  DAMAGED: "bg-rose-50 text-rose-700 border-rose-200",
+  DAMAGE: "bg-rose-50 text-rose-700 border-rose-200",
+  REJECTED: "bg-rose-50 text-rose-700 border-rose-200",
+  DISCONTINUED: "bg-slate-100 text-slate-600 border-slate-200",
+  INACTIVE: "bg-slate-100 text-slate-600 border-slate-200",
+  SUSPENDED: "bg-rose-50 text-rose-700 border-rose-200",
+  ADMIN: "bg-indigo-50 text-indigo-700 border-indigo-200",
+  MANAGER: "bg-teal-50 text-teal-700 border-teal-200",
+  WAREHOUSE_STAFF: "bg-amber-50 text-amber-700 border-amber-200",
+  STORAGE: "bg-indigo-50 text-indigo-700 border-indigo-200",
+  QUARANTINE: "bg-rose-50 text-rose-700 border-rose-200",
+  SHIPPING: "bg-sky-50 text-sky-700 border-sky-200",
+  RETAIL: "bg-teal-50 text-teal-700 border-teal-200",
+};
+
+export function StatusBadge({ status }: { status?: string | null }) {
+  if (!status) return <span className="text-slate-400">—</span>;
+  const cls =
+    STATUS_STYLES[status] || "bg-slate-100 text-slate-700 border-slate-200";
+  return (
+    <span
+      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${cls}`}
+    >
+      {status.replace(/_/g, " ")}
+    </span>
+  );
+}
