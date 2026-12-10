@@ -1,0 +1,32 @@
+"use client";
+
+import React from "react";
+import {
+  FiBox,
+  FiClipboard,
+  FiHash,
+  FiHome,
+  FiMapPin,
+  FiPackage,
+  FiTag,
+  FiTruck,
+  FiAlertOctagon,
+} from "react-icons/fi";
+import { RoleSidebarProps } from "@/components/RoleLayoutFrame";
+import { SidebarBase, SidebarNavItem } from "./SidebarBase";
+
+const MANAGER_NAV: SidebarNavItem[] = [
+  { label: "Dashboard", href: "/manager/dashboard", icon: FiHome },
+  { label: "Products", href: "/manager/products", icon: FiPackage },
+  { label: "Categories", href: "/manager/categories", icon: FiTag },
+  { label: "Suppliers", href: "/manager/suppliers", icon: FiBox },
+  { label: "Warehouses", href: "/manager/warehouses", icon: FiMapPin },
+  { label: "Traceability", href: "/manager/traceability", icon: FiHash },
+  { label: "Shipments", href: "/manager/shipments", icon: FiTruck },
+  { label: "Quarantine & RTV", href: "/manager/rtv", icon: FiAlertOctagon },
+  { label: "Stock Audit", href: "/manager/stock", icon: FiClipboard },
+];
+
+export function ManagerSidebar(props: RoleSidebarProps) {
+  return <SidebarBase {...props} items={MANAGER_NAV} roleLabel="Inventory Manager" />;
+}

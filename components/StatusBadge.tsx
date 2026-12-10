@@ -27,6 +27,19 @@ const STATUS_STYLES: Record<string, string> = {
   QUARANTINE: "bg-rose-50 text-rose-700 border-rose-200",
   SHIPPING: "bg-sky-50 text-sky-700 border-sky-200",
   RETAIL: "bg-teal-50 text-teal-700 border-teal-200",
+  EXPIRING_SOON: "bg-amber-50 text-amber-700 border-amber-200",
+  EXPIRED: "bg-rose-50 text-rose-700 border-rose-200",
+  QUARANTINED: "bg-rose-50 text-rose-700 border-rose-200",
+  DEPLETED: "bg-slate-100 text-slate-600 border-slate-200",
+  IN_STOCK: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  RESERVED: "bg-indigo-50 text-indigo-700 border-indigo-200",
+  IN_TRANSIT: "bg-sky-50 text-sky-700 border-sky-200",
+  ISSUED: "bg-slate-100 text-slate-600 border-slate-200",
+  IN_SERVICE: "bg-amber-50 text-amber-700 border-amber-200",
+  WRITTEN_OFF: "bg-rose-50 text-rose-700 border-rose-200",
+  RTV_AUTHORIZED: "bg-indigo-50 text-indigo-700 border-indigo-200",
+  SHIPPED_TO_VENDOR: "bg-sky-50 text-sky-700 border-sky-200",
+  CREDITED: "bg-emerald-50 text-emerald-700 border-emerald-200",
 };
 
 export function StatusBadge({ status }: { status?: string | null }) {

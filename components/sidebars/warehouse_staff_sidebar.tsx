@@ -1,0 +1,20 @@
+"use client";
+
+import React from "react";
+import { FiAlertOctagon, FiClipboard, FiHash, FiHome, FiMapPin, FiPackage, FiTruck } from "react-icons/fi";
+import { RoleSidebarProps } from "@/components/RoleLayoutFrame";
+import { SidebarBase, SidebarNavItem } from "./SidebarBase";
+
+const WAREHOUSE_NAV: SidebarNavItem[] = [
+  { label: "Dashboard", href: "/warehouse_staff/dashboard", icon: FiHome },
+  { label: "Products", href: "/warehouse_staff/products", icon: FiPackage },
+  { label: "Warehouses & Bins", href: "/warehouse_staff/warehouses", icon: FiMapPin },
+  { label: "Traceability", href: "/warehouse_staff/traceability", icon: FiHash },
+  { label: "Shipments & Receiving", href: "/warehouse_staff/shipments", icon: FiTruck },
+  { label: "Quarantine & RTV", href: "/warehouse_staff/rtv", icon: FiAlertOctagon },
+  { label: "Stock Adjustments", href: "/warehouse_staff/stock", icon: FiClipboard },
+];
+
+export function WarehouseStaffSidebar(props: RoleSidebarProps) {
+  return <SidebarBase {...props} items={WAREHOUSE_NAV} roleLabel="Warehouse Operations" />;
+}

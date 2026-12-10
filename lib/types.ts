@@ -68,6 +68,37 @@ export interface SupplierDTO {
   createdAt?: string;
 }
 
+export type RtvStatus =
+  | "QUARANTINED"
+  | "RTV_AUTHORIZED"
+  | "SHIPPED_TO_VENDOR"
+  | "CREDITED"
+  | "WRITTEN_OFF";
+
+export interface ReturnToVendorDTO {
+  id: number;
+  rtvNumber: string;
+  shipmentId?: number;
+  shipmentNumber?: string;
+  supplierId: number;
+  supplierName: string;
+  productId: number;
+  productSku: string;
+  productName: string;
+  quarantineLocationId?: number;
+  quarantineLocationCode?: string;
+  quantity: number;
+  unitCost: number;
+  totalValue: number;
+  status: RtvStatus;
+  reason?: string;
+  vendorRmaNumber?: string;
+  creditAmount?: number;
+  notes?: string;
+  resolvedAt?: string;
+  createdAt?: string;
+}
+
 export interface ProductDTO {
   id: number;
   sku: string;
@@ -163,6 +194,37 @@ export interface StockTransactionDTO {
   createdAt?: string;
 }
 
+export type RtvStatus =
+  | "QUARANTINED"
+  | "RTV_AUTHORIZED"
+  | "SHIPPED_TO_VENDOR"
+  | "CREDITED"
+  | "WRITTEN_OFF";
+
+export interface ReturnToVendorDTO {
+  id: number;
+  rtvNumber: string;
+  shipmentId?: number;
+  shipmentNumber?: string;
+  supplierId: number;
+  supplierName: string;
+  productId: number;
+  productSku: string;
+  productName: string;
+  quarantineLocationId?: number;
+  quarantineLocationCode?: string;
+  quantity: number;
+  unitCost: number;
+  totalValue: number;
+  status: RtvStatus;
+  reason?: string;
+  vendorRmaNumber?: string;
+  creditAmount?: number;
+  notes?: string;
+  resolvedAt?: string;
+  createdAt?: string;
+}
+
 export interface DashboardStatsDTO {
   totalProducts: number;
   totalCategories: number;
@@ -250,4 +312,144 @@ export interface PoScanMatchResponse {
   overReceiptWarning: boolean;
   overReceiptQuantity: number;
   message: string;
+}
+
+export type LotStatus = "ACTIVE" | "EXPIRING_SOON" | "EXPIRED" | "QUARANTINED" | "DEPLETED";
+export type SerialStatus =
+  | "IN_STOCK"
+  | "RESERVED"
+  | "IN_TRANSIT"
+  | "ISSUED"
+  | "QUARANTINED"
+  | "IN_SERVICE"
+  | "WRITTEN_OFF";
+
+export interface InventoryLotDTO {
+  id: number;
+  lotNumber: string;
+  batchCode?: string;
+  productId: number;
+  productSku: string;
+  productName: string;
+  locationId?: number;
+  locationCode?: string;
+  quantity: number;
+  manufacturedDate?: string;
+  expiryDate?: string;
+  daysUntilExpiry?: number;
+  status: LotStatus;
+  notes?: string;
+  createdAt?: string;
+}
+
+
+export type RtvStatus =
+  | "QUARANTINED"
+  | "RTV_AUTHORIZED"
+  | "SHIPPED_TO_VENDOR"
+  | "CREDITED"
+  | "WRITTEN_OFF";
+
+export interface ReturnToVendorDTO {
+  id: number;
+  rtvNumber: string;
+  shipmentId?: number;
+  shipmentNumber?: string;
+  supplierId: number;
+  supplierName: string;
+  productId: number;
+  productSku: string;
+  productName: string;
+  quarantineLocationId?: number;
+  quarantineLocationCode?: string;
+  quantity: number;
+  unitCost: number;
+  totalValue: number;
+  status: RtvStatus;
+  reason?: string;
+  vendorRmaNumber?: string;
+  creditAmount?: number;
+  notes?: string;
+  resolvedAt?: string;
+  createdAt?: string;
+}
+
+export type RtvStatus =
+  | "QUARANTINED"
+  | "RTV_AUTHORIZED"
+  | "SHIPPED_TO_VENDOR"
+  | "CREDITED"
+  | "WRITTEN_OFF";
+
+export interface ReturnToVendorDTO {
+  id: number;
+  rtvNumber: string;
+  shipmentId?: number;
+  shipmentNumber?: string;
+  supplierId: number;
+  supplierName: string;
+  productId: number;
+  productSku: string;
+  productName: string;
+  quarantineLocationId?: number;
+  quarantineLocationCode?: string;
+  quantity: number;
+  unitCost: number;
+  totalValue: number;
+  status: RtvStatus;
+  reason?: string;
+  vendorRmaNumber?: string;
+  creditAmount?: number;
+  notes?: string;
+  resolvedAt?: string;
+  createdAt?: string;
+}
+
+export interface SerialAssetDTO {
+  id: number;
+  serialNumber: string;
+  productId: number;
+  productSku: string;
+  productName: string;
+  locationId?: number;
+  locationCode?: string;
+  status: SerialStatus;
+  warrantyStartDate?: string;
+  warrantyExpiryDate?: string;
+  underWarranty: boolean;
+  lastInspectionDate?: string;
+  serviceHistory?: string;
+  notes?: string;
+  createdAt?: string;
+}
+
+export type RtvStatus =
+  | "QUARANTINED"
+  | "RTV_AUTHORIZED"
+  | "SHIPPED_TO_VENDOR"
+  | "CREDITED"
+  | "WRITTEN_OFF";
+
+export interface ReturnToVendorDTO {
+  id: number;
+  rtvNumber: string;
+  shipmentId?: number;
+  shipmentNumber?: string;
+  supplierId: number;
+  supplierName: string;
+  productId: number;
+  productSku: string;
+  productName: string;
+  quarantineLocationId?: number;
+  quarantineLocationCode?: string;
+  quantity: number;
+  unitCost: number;
+  totalValue: number;
+  status: RtvStatus;
+  reason?: string;
+  vendorRmaNumber?: string;
+  creditAmount?: number;
+  notes?: string;
+  resolvedAt?: string;
+  createdAt?: string;
 }
