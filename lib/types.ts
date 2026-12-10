@@ -397,3 +397,42 @@ export interface BundleSummaryDTO {
   buildableQuantity: number;
   components: BomItemDTO[];
 }
+
+export type CycleCountStatus =
+  | "SCHEDULED"
+  | "IN_PROGRESS"
+  | "RECOUNT_REQUIRED"
+  | "COMPLETED"
+  | "CANCELLED";
+
+export interface CycleCountItemDTO {
+  id: number;
+  productId: number;
+  productSku: string;
+  productName: string;
+  locationId?: number;
+  locationCode?: string;
+  expectedQuantity?: number | null;
+  countedQuantity?: number | null;
+  recountedQuantity?: number | null;
+  variance?: number | null;
+  recountRequired: boolean;
+  reconciled: boolean;
+  notes?: string;
+}
+
+export interface CycleCountSessionDTO {
+  id: number;
+  sessionNumber: string;
+  warehouseId?: number;
+  warehouseName?: string;
+  locationId?: number;
+  locationCode?: string;
+  status: CycleCountStatus;
+  blindMode: boolean;
+  notes?: string;
+  startedAt?: string;
+  completedAt?: string;
+  createdAt?: string;
+  items: CycleCountItemDTO[];
+}

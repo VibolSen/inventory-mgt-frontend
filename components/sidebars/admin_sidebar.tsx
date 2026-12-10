@@ -3,6 +3,7 @@
 import React from "react";
 import {
   FiBox,
+  FiCheckSquare,
   FiClipboard,
   FiHash,
   FiHome,
@@ -30,6 +31,7 @@ const ADMIN_NAV: SidebarNavItem[] = [
   { label: "Shipments", href: "/admin/shipments", icon: FiTruck },
   { label: "Quarantine & RTV", href: "/admin/rtv", icon: FiAlertOctagon },
   { label: "Stock & Approvals", href: "/admin/stock", icon: FiClipboard },
+  { label: "Cycle Counts", href: "/admin/cycle-counts", icon: FiCheckSquare },
   { label: "Staff & Users", href: "/admin/users", icon: FiUserCheck },
 ];
 

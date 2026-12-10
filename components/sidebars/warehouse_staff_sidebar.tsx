@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { FiAlertOctagon, FiClipboard, FiHash, FiHome, FiLayers, FiMapPin, FiPackage, FiRepeat, FiTruck } from "react-icons/fi";
+import { FiAlertOctagon, FiCheckSquare, FiClipboard, FiHash, FiHome, FiLayers, FiMapPin, FiPackage, FiRepeat, FiTruck } from "react-icons/fi";
 import { RoleSidebarProps } from "@/components/RoleLayoutFrame";
 import { SidebarBase, SidebarNavItem } from "./SidebarBase";
 
@@ -15,6 +15,7 @@ const WAREHOUSE_NAV: SidebarNavItem[] = [
   { label: "Shipments & Receiving", href: "/warehouse_staff/shipments", icon: FiTruck },
   { label: "Quarantine & RTV", href: "/warehouse_staff/rtv", icon: FiAlertOctagon },
   { label: "Stock Adjustments", href: "/warehouse_staff/stock", icon: FiClipboard },
+  { label: "Cycle Counts", href: "/warehouse_staff/cycle-counts", icon: FiCheckSquare },
 ];
 
 export function WarehouseStaffSidebar(props: RoleSidebarProps) {
