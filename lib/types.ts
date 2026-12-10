@@ -220,3 +220,34 @@ export interface InventoryBalanceDTO {
   availableToPromiseQty: number;
   updatedAt?: string;
 }
+
+export interface UomConversionDTO {
+  id: number;
+  productId: number;
+  productSku: string;
+  productName: string;
+  baseUom: string;
+  uomName: string;
+  barcode?: string;
+  conversionFactor: number;
+  active: boolean;
+}
+
+export interface PoScanMatchResponse {
+  matched: boolean;
+  shipmentItemId?: number;
+  productId?: number;
+  productSku?: string;
+  productName?: string;
+  baseUom?: string;
+  scannedUom?: string;
+  conversionFactor: number;
+  scannedQuantity: number;
+  convertedBaseQuantity: number;
+  orderedQuantity: number;
+  alreadyReceivedQuantity: number;
+  remainingQuantity: number;
+  overReceiptWarning: boolean;
+  overReceiptQuantity: number;
+  message: string;
+}
