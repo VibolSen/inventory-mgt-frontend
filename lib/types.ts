@@ -78,6 +78,9 @@ export interface ProductDTO {
   costPrice: number;
   stockQuantity: number;
   minStockLevel: number;
+  reorderPoint?: number;
+  maxStockLevel?: number;
+  leadTimeDays?: number;
   unitOfMeasure: string;
   categoryId?: number;
   categoryName?: string;
@@ -435,4 +438,19 @@ export interface CycleCountSessionDTO {
   completedAt?: string;
   createdAt?: string;
   items: CycleCountItemDTO[];
+}
+
+export interface ReorderSuggestionDTO {
+  productId: number;
+  productSku: string;
+  productName: string;
+  supplierId?: number;
+  supplierName?: string;
+  currentStock: number;
+  effectiveReorderPoint: number;
+  targetMaxStock: number;
+  leadTimeDays: number;
+  suggestedOrderQuantity: number;
+  unitCost: number;
+  estimatedOrderCost: number;
 }
