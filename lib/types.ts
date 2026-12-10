@@ -454,3 +454,47 @@ export interface ReorderSuggestionDTO {
   unitCost: number;
   estimatedOrderCost: number;
 }
+
+export type PickStrategy = "SINGLE" | "BATCH" | "WAVE";
+export type PickListStatus =
+  | "OPEN"
+  | "IN_PROGRESS"
+  | "PICKED"
+  | "PACKED"
+  | "SHIPPED"
+  | "CANCELLED";
+
+export interface PickListItemDTO {
+  id: number;
+  productId: number;
+  productSku: string;
+  productName: string;
+  productBarcode?: string;
+  locationId?: number;
+  locationCode?: string;
+  lotId?: number;
+  lotNumber?: string;
+  lotExpiryDate?: string;
+  requestedQuantity: number;
+  pickedQuantity: number;
+  packedVerified: boolean;
+  pickOrder: number;
+}
+
+export interface PickListDTO {
+  id: number;
+  pickListNumber: string;
+  strategy: PickStrategy;
+  routingPolicy: string;
+  orderReferences?: string;
+  status: PickListStatus;
+  carrierName?: string;
+  trackingNumber?: string;
+  shippingLabelRef?: string;
+  notes?: string;
+  pickedAt?: string;
+  packedAt?: string;
+  shippedAt?: string;
+  createdAt?: string;
+  items: PickListItemDTO[];
+}

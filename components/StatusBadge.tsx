@@ -49,6 +49,13 @@ const STATUS_STYLES: Record<string, string> = {
   IN_PROGRESS: "bg-sky-50 text-sky-700 border-sky-200",
   RECOUNT_REQUIRED: "bg-amber-50 text-amber-700 border-amber-200",
   COMPLETED: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  OPEN: "bg-slate-100 text-slate-700 border-slate-200",
+  PICKED: "bg-indigo-50 text-indigo-700 border-indigo-200",
+  PACKED: "bg-teal-50 text-teal-700 border-teal-200",
+  SHIPPED: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  SINGLE: "bg-slate-100 text-slate-700 border-slate-200",
+  BATCH: "bg-indigo-50 text-indigo-700 border-indigo-200",
+  WAVE: "bg-violet-50 text-violet-700 border-violet-200",
 };
 
 export function StatusBadge({ status }: { status?: string | null }) {
