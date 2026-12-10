@@ -68,37 +68,6 @@ export interface SupplierDTO {
   createdAt?: string;
 }
 
-export type RtvStatus =
-  | "QUARANTINED"
-  | "RTV_AUTHORIZED"
-  | "SHIPPED_TO_VENDOR"
-  | "CREDITED"
-  | "WRITTEN_OFF";
-
-export interface ReturnToVendorDTO {
-  id: number;
-  rtvNumber: string;
-  shipmentId?: number;
-  shipmentNumber?: string;
-  supplierId: number;
-  supplierName: string;
-  productId: number;
-  productSku: string;
-  productName: string;
-  quarantineLocationId?: number;
-  quarantineLocationCode?: string;
-  quantity: number;
-  unitCost: number;
-  totalValue: number;
-  status: RtvStatus;
-  reason?: string;
-  vendorRmaNumber?: string;
-  creditAmount?: number;
-  notes?: string;
-  resolvedAt?: string;
-  createdAt?: string;
-}
-
 export interface ProductDTO {
   id: number;
   sku: string;
@@ -191,37 +160,6 @@ export interface StockTransactionDTO {
   userId?: number;
   userName?: string;
   notes?: string;
-  createdAt?: string;
-}
-
-export type RtvStatus =
-  | "QUARANTINED"
-  | "RTV_AUTHORIZED"
-  | "SHIPPED_TO_VENDOR"
-  | "CREDITED"
-  | "WRITTEN_OFF";
-
-export interface ReturnToVendorDTO {
-  id: number;
-  rtvNumber: string;
-  shipmentId?: number;
-  shipmentNumber?: string;
-  supplierId: number;
-  supplierName: string;
-  productId: number;
-  productSku: string;
-  productName: string;
-  quarantineLocationId?: number;
-  quarantineLocationCode?: string;
-  quantity: number;
-  unitCost: number;
-  totalValue: number;
-  status: RtvStatus;
-  reason?: string;
-  vendorRmaNumber?: string;
-  creditAmount?: number;
-  notes?: string;
-  resolvedAt?: string;
   createdAt?: string;
 }
 
@@ -342,69 +280,6 @@ export interface InventoryLotDTO {
   createdAt?: string;
 }
 
-
-export type RtvStatus =
-  | "QUARANTINED"
-  | "RTV_AUTHORIZED"
-  | "SHIPPED_TO_VENDOR"
-  | "CREDITED"
-  | "WRITTEN_OFF";
-
-export interface ReturnToVendorDTO {
-  id: number;
-  rtvNumber: string;
-  shipmentId?: number;
-  shipmentNumber?: string;
-  supplierId: number;
-  supplierName: string;
-  productId: number;
-  productSku: string;
-  productName: string;
-  quarantineLocationId?: number;
-  quarantineLocationCode?: string;
-  quantity: number;
-  unitCost: number;
-  totalValue: number;
-  status: RtvStatus;
-  reason?: string;
-  vendorRmaNumber?: string;
-  creditAmount?: number;
-  notes?: string;
-  resolvedAt?: string;
-  createdAt?: string;
-}
-
-export type RtvStatus =
-  | "QUARANTINED"
-  | "RTV_AUTHORIZED"
-  | "SHIPPED_TO_VENDOR"
-  | "CREDITED"
-  | "WRITTEN_OFF";
-
-export interface ReturnToVendorDTO {
-  id: number;
-  rtvNumber: string;
-  shipmentId?: number;
-  shipmentNumber?: string;
-  supplierId: number;
-  supplierName: string;
-  productId: number;
-  productSku: string;
-  productName: string;
-  quarantineLocationId?: number;
-  quarantineLocationCode?: string;
-  quantity: number;
-  unitCost: number;
-  totalValue: number;
-  status: RtvStatus;
-  reason?: string;
-  vendorRmaNumber?: string;
-  creditAmount?: number;
-  notes?: string;
-  resolvedAt?: string;
-  createdAt?: string;
-}
-
 export interface SerialAssetDTO {
   id: number;
   serialNumber: string;
@@ -449,6 +324,53 @@ export interface ReturnToVendorDTO {
   reason?: string;
   vendorRmaNumber?: string;
   creditAmount?: number;
+  notes?: string;
+  resolvedAt?: string;
+  createdAt?: string;
+}
+
+export type TransferStatus = "DRAFT" | "IN_TRANSIT" | "RECEIVED" | "CANCELLED";
+
+export interface StockTransferItemDTO {
+  id: number;
+  productId: number;
+  productSku: string;
+  productName: string;
+  quantity: number;
+  receivedQuantity: number;
+}
+
+export interface StockTransferDTO {
+  id: number;
+  transferNumber: string;
+  sourceLocationId: number;
+  sourceLocationCode: string;
+  sourceWarehouseName: string;
+  destinationLocationId: number;
+  destinationLocationCode: string;
+  destinationWarehouseName: string;
+  status: TransferStatus;
+  notes?: string;
+  dispatchedAt?: string;
+  receivedAt?: string;
+  items: StockTransferItemDTO[];
+  createdAt?: string;
+}
+
+export type AllocationStatus = "RESERVED" | "FULFILLED" | "RELEASED";
+
+export interface StockAllocationDTO {
+  id: number;
+  allocationNumber: string;
+  orderReference: string;
+  productId: number;
+  productSku: string;
+  productName: string;
+  locationId: number;
+  locationCode: string;
+  warehouseName: string;
+  quantity: number;
+  status: AllocationStatus;
   notes?: string;
   resolvedAt?: string;
   createdAt?: string;
