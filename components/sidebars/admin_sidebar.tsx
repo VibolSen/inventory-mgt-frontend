@@ -2,9 +2,12 @@
 
 import React from "react";
 import {
+  FiAlertOctagon,
+  FiBell,
   FiBox,
   FiCheckSquare,
   FiClipboard,
+  FiFileText,
   FiHash,
   FiHome,
   FiLayers,
@@ -12,11 +15,11 @@ import {
   FiMapPin,
   FiPackage,
   FiRepeat,
+  FiRotateCcw,
   FiShoppingBag,
   FiTag,
   FiTruck,
   FiUserCheck,
-  FiAlertOctagon,
 } from "react-icons/fi";
 import { RoleSidebarProps } from "@/components/RoleLayoutFrame";
 import { SidebarBase, SidebarNavItem } from "./SidebarBase";
@@ -30,12 +33,15 @@ const ADMIN_NAV: SidebarNavItem[] = [
   { label: "Warehouses", href: "/admin/warehouses", icon: FiMapPin },
   { label: "Transfers & Allocations", href: "/admin/transfers", icon: FiRepeat },
   { label: "Fulfillment & Picks", href: "/admin/fulfillment", icon: FiList },
+  { label: "Order Returns (RMA)", href: "/admin/returns", icon: FiRotateCcw },
   { label: "Traceability", href: "/admin/traceability", icon: FiHash },
   { label: "Shipments", href: "/admin/shipments", icon: FiTruck },
+  { label: "Supplier Portal", href: "/admin/supplier-portal", icon: FiFileText },
   { label: "Auto Reordering", href: "/admin/reordering", icon: FiShoppingBag },
   { label: "Quarantine & RTV", href: "/admin/rtv", icon: FiAlertOctagon },
   { label: "Stock & Approvals", href: "/admin/stock", icon: FiClipboard },
   { label: "Cycle Counts", href: "/admin/cycle-counts", icon: FiCheckSquare },
+  { label: "Alerts & Notifications", href: "/admin/notifications", icon: FiBell },
   { label: "Staff & Users", href: "/admin/users", icon: FiUserCheck },
 ];
 

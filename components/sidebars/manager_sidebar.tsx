@@ -2,9 +2,12 @@
 
 import React from "react";
 import {
+  FiAlertOctagon,
+  FiBell,
   FiBox,
   FiCheckSquare,
   FiClipboard,
+  FiFileText,
   FiHash,
   FiHome,
   FiLayers,
@@ -12,10 +15,10 @@ import {
   FiMapPin,
   FiPackage,
   FiRepeat,
+  FiRotateCcw,
   FiShoppingBag,
   FiTag,
   FiTruck,
-  FiAlertOctagon,
 } from "react-icons/fi";
 import { RoleSidebarProps } from "@/components/RoleLayoutFrame";
 import { SidebarBase, SidebarNavItem } from "./SidebarBase";
@@ -29,12 +32,15 @@ const MANAGER_NAV: SidebarNavItem[] = [
   { label: "Warehouses", href: "/manager/warehouses", icon: FiMapPin },
   { label: "Transfers & Allocations", href: "/manager/transfers", icon: FiRepeat },
   { label: "Fulfillment & Picks", href: "/manager/fulfillment", icon: FiList },
+  { label: "Order Returns (RMA)", href: "/manager/returns", icon: FiRotateCcw },
   { label: "Traceability", href: "/manager/traceability", icon: FiHash },
   { label: "Shipments", href: "/manager/shipments", icon: FiTruck },
+  { label: "Supplier Portal", href: "/manager/supplier-portal", icon: FiFileText },
   { label: "Auto Reordering", href: "/manager/reordering", icon: FiShoppingBag },
   { label: "Quarantine & RTV", href: "/manager/rtv", icon: FiAlertOctagon },
   { label: "Stock Audit", href: "/manager/stock", icon: FiClipboard },
   { label: "Cycle Counts", href: "/manager/cycle-counts", icon: FiCheckSquare },
+  { label: "Alerts & Notifications", href: "/manager/notifications", icon: FiBell },
 ];
 
 export function ManagerSidebar(props: RoleSidebarProps) {

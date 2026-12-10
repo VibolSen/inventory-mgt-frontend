@@ -498,3 +498,91 @@ export interface PickListDTO {
   createdAt?: string;
   items: PickListItemDTO[];
 }
+
+export type ReturnDisposition = "PENDING_INSPECTION" | "RESTOCK" | "QUARANTINE" | "WRITE_OFF";
+export type OrderReturnStatus = "RECEIVED" | "INSPECTING" | "PROCESSED" | "CANCELLED";
+
+export interface OrderReturnItemDTO {
+  id: number;
+  productId: number;
+  productSku: string;
+  productName: string;
+  quantity: number;
+  disposition: ReturnDisposition;
+  targetLocationId?: number;
+  targetLocationCode?: string;
+  inspectionNotes?: string;
+}
+
+export interface OrderReturnDTO {
+  id: number;
+  rmaNumber: string;
+  orderReference: string;
+  pickListId?: number;
+  reason?: string;
+  status: OrderReturnStatus;
+  notes?: string;
+  processedAt?: string;
+  createdAt?: string;
+  items: OrderReturnItemDTO[];
+}
+
+export type ThreeWayMatchStatus =
+  | "PENDING"
+  | "MATCHED"
+  | "QUANTITY_MISMATCH"
+  | "PRICE_MISMATCH"
+  | "APPROVED"
+  | "DISPUTED";
+
+export interface SupplierAsnDTO {
+  id: number;
+  asnNumber: string;
+  shipmentId: number;
+  shipmentNumber: string;
+  supplierId: number;
+  supplierName: string;
+  carrierName?: string;
+  trackingNumber?: string;
+  estimatedArrivalDate?: string;
+  shippedQuantity: number;
+  notes?: string;
+  createdAt?: string;
+}
+
+export interface SupplierInvoiceDTO {
+  id: number;
+  invoiceNumber: string;
+  shipmentId: number;
+  shipmentNumber: string;
+  supplierId: number;
+  supplierName: string;
+  invoicedQuantity: number;
+  invoicedAmount: number;
+  poExpectedAmount: number;
+  receivedQuantitySnapshot: number;
+  matchStatus: ThreeWayMatchStatus;
+  notes?: string;
+  approvedAt?: string;
+  createdAt?: string;
+}
+
+export type NotificationSeverity = "INFO" | "WARNING" | "CRITICAL";
+export type NotificationCategory =
+  | "LOW_STOCK"
+  | "EXPIRING_LOT"
+  | "OVERDUE_SHIPMENT"
+  | "PENDING_APPROVAL"
+  | "SYSTEM";
+
+export interface NotificationDTO {
+  id: number;
+  category: NotificationCategory;
+  severity: NotificationSeverity;
+  title: string;
+  message: string;
+  referenceType?: string;
+  referenceId?: string;
+  read: boolean;
+  createdAt?: string;
+}

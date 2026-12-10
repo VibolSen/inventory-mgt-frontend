@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { FiAlertOctagon, FiCheckSquare, FiClipboard, FiHash, FiHome, FiLayers, FiList, FiMapPin, FiPackage, FiRepeat, FiTruck } from "react-icons/fi";
+import { FiAlertOctagon, FiBell, FiCheckSquare, FiClipboard, FiHash, FiHome, FiLayers, FiList, FiMapPin, FiPackage, FiRepeat, FiRotateCcw, FiTruck } from "react-icons/fi";
 import { RoleSidebarProps } from "@/components/RoleLayoutFrame";
 import { SidebarBase, SidebarNavItem } from "./SidebarBase";
 
@@ -12,11 +12,13 @@ const WAREHOUSE_NAV: SidebarNavItem[] = [
   { label: "Warehouses & Bins", href: "/warehouse_staff/warehouses", icon: FiMapPin },
   { label: "Transfers & Allocations", href: "/warehouse_staff/transfers", icon: FiRepeat },
   { label: "Fulfillment & Picks", href: "/warehouse_staff/fulfillment", icon: FiList },
+  { label: "Order Returns (RMA)", href: "/warehouse_staff/returns", icon: FiRotateCcw },
   { label: "Traceability", href: "/warehouse_staff/traceability", icon: FiHash },
   { label: "Shipments & Receiving", href: "/warehouse_staff/shipments", icon: FiTruck },
   { label: "Quarantine & RTV", href: "/warehouse_staff/rtv", icon: FiAlertOctagon },
   { label: "Stock Adjustments", href: "/warehouse_staff/stock", icon: FiClipboard },
   { label: "Cycle Counts", href: "/warehouse_staff/cycle-counts", icon: FiCheckSquare },
+  { label: "Alerts & Notifications", href: "/warehouse_staff/notifications", icon: FiBell },
 ];
 
 export function WarehouseStaffSidebar(props: RoleSidebarProps) {

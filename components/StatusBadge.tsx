@@ -56,6 +56,18 @@ const STATUS_STYLES: Record<string, string> = {
   SINGLE: "bg-slate-100 text-slate-700 border-slate-200",
   BATCH: "bg-indigo-50 text-indigo-700 border-indigo-200",
   WAVE: "bg-violet-50 text-violet-700 border-violet-200",
+  PROCESSED: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  INSPECTING: "bg-sky-50 text-sky-700 border-sky-200",
+  PENDING_INSPECTION: "bg-amber-50 text-amber-700 border-amber-200",
+  RESTOCK: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  WRITE_OFF: "bg-rose-50 text-rose-700 border-rose-200",
+  MATCHED: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  QUANTITY_MISMATCH: "bg-amber-50 text-amber-700 border-amber-200",
+  PRICE_MISMATCH: "bg-rose-50 text-rose-700 border-rose-200",
+  DISPUTED: "bg-rose-50 text-rose-700 border-rose-200",
+  INFO: "bg-sky-50 text-sky-700 border-sky-200",
+  WARNING: "bg-amber-50 text-amber-700 border-amber-200",
+  CRITICAL: "bg-rose-50 text-rose-700 border-rose-200",
 };
 
 export function StatusBadge({ status }: { status?: string | null }) {
