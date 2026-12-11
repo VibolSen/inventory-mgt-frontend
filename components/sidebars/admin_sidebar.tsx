@@ -4,7 +4,6 @@ import React from "react";
 import {
   FiAlertOctagon,
   FiBarChart2,
-  FiBell,
   FiBox,
   FiCheckSquare,
   FiClipboard,
@@ -18,6 +17,7 @@ import {
   FiPackage,
   FiRepeat,
   FiRotateCcw,
+  FiSettings,
   FiShoppingBag,
   FiTag,
   FiTruck,
@@ -31,7 +31,6 @@ const ADMIN_SECTIONS: SidebarNavSection[] = [
     title: "Overview",
     items: [
       { label: "Dashboard", href: "/admin/dashboard", icon: FiHome },
-      { label: "Alerts & Notifications", href: "/admin/notifications", icon: FiBell },
     ],
   },
   {
@@ -75,6 +74,7 @@ const ADMIN_SECTIONS: SidebarNavSection[] = [
       { label: "Valuation & Analytics", href: "/admin/analytics", icon: FiBarChart2 },
       { label: "Platform & Webhooks", href: "/admin/platform", icon: FiCpu },
       { label: "Staff & Users", href: "/admin/users", icon: FiUserCheck },
+      { label: "Settings", href: "/admin/settings", icon: FiSettings },
     ],
   },
 ];

@@ -3,7 +3,6 @@
 import React from "react";
 import {
   FiAlertOctagon,
-  FiBell,
   FiCheckSquare,
   FiClipboard,
   FiHash,
@@ -14,6 +13,7 @@ import {
   FiPackage,
   FiRepeat,
   FiRotateCcw,
+  FiSettings,
   FiTruck,
 } from "react-icons/fi";
 import { RoleSidebarProps } from "@/components/RoleLayoutFrame";
@@ -24,7 +24,6 @@ const WAREHOUSE_SECTIONS: SidebarNavSection[] = [
     title: "Overview",
     items: [
       { label: "Dashboard", href: "/warehouse_staff/dashboard", icon: FiHome },
-      { label: "Alerts & Notifications", href: "/warehouse_staff/notifications", icon: FiBell },
     ],
   },
   {
@@ -51,6 +50,7 @@ const WAREHOUSE_SECTIONS: SidebarNavSection[] = [
       { label: "Products Lookup", href: "/warehouse_staff/products", icon: FiPackage },
       { label: "Stock Adjustments", href: "/warehouse_staff/stock", icon: FiClipboard },
       { label: "Blind Cycle Counts", href: "/warehouse_staff/cycle-counts", icon: FiCheckSquare },
+      { label: "Settings", href: "/warehouse_staff/settings", icon: FiSettings },
     ],
   },
 ];

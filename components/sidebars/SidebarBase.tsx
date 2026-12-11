@@ -30,14 +30,28 @@ export function SidebarBase({
 }) {
   const pathname = usePathname();
   const { user } = useAuth();
+  const collapsed = !desktopOpen;
 
-  const renderNav = (closeOnClick = false) => (
-    <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
-      {sections.map((section) => (
+  const initials = user
+    ? user.fullName
+        .split(" ")
+        .map((w) => w[0])
+        .slice(0, 2)
+        .join("")
+        .toUpperCase()
+    : "U";
+
+  const renderNav = (closeOnClick = false, iconOnly = false) => (
+    <nav className={`flex-1 overflow-y-auto py-4 ${iconOnly ? "space-y-3 px-2" : "space-y-5 px-3"}`}>
+      {sections.map((section, sIdx) => (
         <div key={section.title}>
-          <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-            {section.title}
-          </p>
+          {!iconOnly ? (
+            <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              {section.title}
+            </p>
+          ) : (
+            sIdx > 0 && <div className="mx-2 mb-2 border-t border-slate-100" />
+          )}
           <div className="space-y-0.5">
             {section.items.map((item) => {
               const Icon = item.icon;
@@ -46,10 +60,17 @@ export function SidebarBase({
                 <Link
                   key={item.href}
                   href={item.href}
+                  title={iconOnly ? item.label : undefined}
                   onClick={closeOnClick ? onCloseMobile : undefined}
-                  className={`group relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium transition-all ${
+                  className={`group relative flex items-center rounded-lg font-medium transition-all ${
+                    iconOnly
+                      ? "justify-center p-2.5"
+                      : "gap-2.5 px-3 py-2 text-[13px]"
+                  } ${
                     active
-                      ? "bg-indigo-50/90 text-indigo-700 shadow-[inset_3px_0_0_0_#4f46e5]"
+                      ? iconOnly
+                        ? "bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/80"
+                        : "bg-indigo-50/90 text-indigo-700 shadow-[inset_3px_0_0_0_#4f46e5]"
                       : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
                   }`}
                 >
@@ -58,7 +79,7 @@ export function SidebarBase({
                       active ? "text-indigo-600" : "text-slate-400 group-hover:text-slate-600"
                     }`}
                   />
-                  <span className="truncate">{item.label}</span>
+                  {!iconOnly && <span className="truncate">{item.label}</span>}
                 </Link>
               );
             })}
@@ -68,47 +89,57 @@ export function SidebarBase({
     </nav>
   );
 
-  const userFooter = user && (
-    <div className="border-t border-slate-200/80 bg-slate-50/70 px-4 py-3">
-      <div className="flex items-center gap-2.5">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
-          {user.fullName
-            .split(" ")
-            .map((w) => w[0])
-            .slice(0, 2)
-            .join("")
-            .toUpperCase()}
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-xs font-semibold text-slate-800">{user.fullName}</p>
-          <p className="truncate text-[11px] text-slate-500">{roleLabel}</p>
-        </div>
-      </div>
-    </div>
-  );
-
   return (
     <>
-      {/* Desktop Sticky Sidebar */}
-      {desktopOpen && (
-        <aside className="no-print sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex">
-          <div className="flex h-16 shrink-0 items-center gap-2.5 border-b border-slate-200 px-5">
-            <img
-              src="/logo/inventory.svg"
-              alt="Inventory IMS"
-              className="h-9 w-9 shrink-0 object-contain"
-            />
+      {/* Desktop Collapsible Sidebar (Expanded w-64 <-> Collapsed Icon-Only Rail w-[72px]) */}
+      <aside
+        className={`no-print sticky top-0 hidden h-screen shrink-0 flex-col border-r border-slate-200 bg-white transition-all duration-200 lg:flex ${
+          collapsed ? "w-[72px]" : "w-64"
+        }`}
+      >
+        <div
+          className={`flex h-16 shrink-0 items-center border-b border-slate-200 ${
+            collapsed ? "justify-center px-2" : "gap-2.5 px-5"
+          }`}
+        >
+          <img
+            src="/logo/inventory.svg"
+            alt="Inventory IMS"
+            className="h-9 w-9 shrink-0 object-contain"
+          />
+          {!collapsed && (
             <div className="min-w-0">
               <p className="truncate text-sm font-bold tracking-tight text-slate-900">
                 Inventory IMS
               </p>
               <p className="truncate text-[11px] text-slate-500">{roleLabel}</p>
             </div>
+          )}
+        </div>
+
+        {renderNav(false, collapsed)}
+
+        {user && (
+          <div
+            className={`border-t border-slate-200/80 bg-slate-50/70 py-3 ${
+              collapsed ? "flex justify-center px-2" : "px-4"
+            }`}
+            title={collapsed ? `${user.fullName} (${roleLabel})` : undefined}
+          >
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
+                {initials}
+              </div>
+              {!collapsed && (
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs font-semibold text-slate-800">{user.fullName}</p>
+                  <p className="truncate text-[11px] text-slate-500">{roleLabel}</p>
+                </div>
+              )}
+            </div>
           </div>
-          {renderNav(false)}
-          {userFooter}
-        </aside>
-      )}
+        )}
+      </aside>
 
       {/* Mobile Drawer */}
       {mobileOpen && (
@@ -133,8 +164,20 @@ export function SidebarBase({
                 <FiX className="h-5 w-5" />
               </button>
             </div>
-            {renderNav(true)}
-            {userFooter}
+            {renderNav(true, false)}
+            {user && (
+              <div className="border-t border-slate-200/80 bg-slate-50/70 px-4 py-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
+                    {initials}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-xs font-semibold text-slate-800">{user.fullName}</p>
+                    <p className="truncate text-[11px] text-slate-500">{roleLabel}</p>
+                  </div>
+                </div>
+              </div>
+            )}
           </aside>
         </div>
       )}
