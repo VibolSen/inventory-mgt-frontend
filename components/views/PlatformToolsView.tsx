@@ -23,9 +23,21 @@ interface WebhookSub {
   active: boolean;
 }
 
+interface WebhookDelivery {
+  id: number;
+  subscriptionId: number;
+  eventType: string;
+  targetUrl: string;
+  httpStatus?: number;
+  success: boolean;
+  errorMessage?: string;
+  deliveredAt?: string;
+}
+
 export function PlatformToolsView() {
   const toast = useToast();
   const [webhooks, setWebhooks] = useState<WebhookSub[]>([]);
+  const [deliveries, setDeliveries] = useState<WebhookDelivery[]>([]);
   const [whOpen, setWhOpen] = useState(false);
   const [whForm, setWhForm] = useState({ name: "", targetUrl: "", eventType: "STOCK_CHANGED" });
   const [savingWh, setSavingWh] = useState(false);
@@ -37,8 +49,12 @@ export function PlatformToolsView() {
 
   const loadWebhooks = useCallback(async () => {
     try {
-      const res = await apiFetch<WebhookSub[]>("/api/platform/webhooks");
-      setWebhooks(res.data);
+      const [whRes, delRes] = await Promise.all([
+        apiFetch<WebhookSub[]>("/api/platform/webhooks"),
+        apiFetch<WebhookDelivery[]>("/api/platform/webhooks/deliveries"),
+      ]);
+      setWebhooks(whRes.data);
+      setDeliveries(delRes.data);
     } catch {
       // Non-admin users won't access webhooks
     }
@@ -207,6 +223,32 @@ export function PlatformToolsView() {
           </div>
         )}
       </Card>
+
+      {/* Webhook Delivery Logs */}
+      {deliveries.length > 0 && (
+        <Card className="p-5 space-y-3">
+          <h3 className="text-base font-semibold text-slate-900">Recent Webhook Deliveries</h3>
+          <div className="divide-y divide-slate-100 text-xs">
+            {deliveries.slice(0, 15).map((d) => (
+              <div key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <div>
+                  <span className="font-mono font-semibold text-indigo-700">{d.eventType}</span>{" "}
+                  <span className="text-slate-500">→ {d.targetUrl}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`rounded-full px-2 py-0.5 font-semibold ${
+                      d.success ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"
+                    }`}
+                  >
+                    {d.success ? `OK (${d.httpStatus ?? 200})` : `FAIL (${d.errorMessage || d.httpStatus})`}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
 
       <Modal
         open={whOpen}

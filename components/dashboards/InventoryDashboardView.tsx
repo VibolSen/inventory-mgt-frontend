@@ -122,6 +122,38 @@ export function InventoryDashboardView({
       ) : (
         stats && (
           <div className="space-y-6">
+            {/* Role-Aware Quick Actions */}
+            <div className="no-print flex flex-wrap items-center gap-2">
+              <Link
+                href={`${basePath}/shipments`}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xs transition hover:border-indigo-300 hover:text-indigo-700"
+              >
+                <FiTruck className="h-3.5 w-3.5" />
+                Receive Shipment
+              </Link>
+              <Link
+                href={`${basePath}/fulfillment`}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xs transition hover:border-indigo-300 hover:text-indigo-700"
+              >
+                <FiPackage className="h-3.5 w-3.5" />
+                Fulfillment & Pick Lists
+              </Link>
+              <Link
+                href={`${basePath}/cycle-counts`}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xs transition hover:border-indigo-300 hover:text-indigo-700"
+              >
+                <FiLayers className="h-3.5 w-3.5" />
+                Blind Cycle Counts
+              </Link>
+              <Link
+                href={`${basePath}/notifications`}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xs transition hover:border-indigo-300 hover:text-indigo-700"
+              >
+                <FiAlertTriangle className="h-3.5 w-3.5" />
+                Proactive Alerts
+              </Link>
+            </div>
+
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {kpis.map((kpi) => {
                 const Icon = kpi.icon;

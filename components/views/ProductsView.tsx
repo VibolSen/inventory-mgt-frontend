@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import { FiEdit2, FiPlus, FiSearch, FiTrash2, FiX } from "react-icons/fi";
-import { PageHeader } from "@/components/ui";
+import { ConfirmDialog, PageHeader, useToast } from "@/components/ui";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useAuth } from "@/components/AuthProvider";
 import { apiFetch, formatCurrency } from "@/lib/api";
@@ -17,6 +17,10 @@ interface ProductFormState {
   costPrice: string;
   stockQuantity: string;
   minStockLevel: string;
+  reorderPoint: string;
+  maxStockLevel: string;
+  leadTimeDays: string;
+  bundle: boolean;
   unitOfMeasure: string;
   categoryId: string;
   supplierId: string;
@@ -32,6 +36,10 @@ const EMPTY_FORM: ProductFormState = {
   costPrice: "0",
   stockQuantity: "0",
   minStockLevel: "5",
+  reorderPoint: "",
+  maxStockLevel: "",
+  leadTimeDays: "7",
+  bundle: false,
   unitOfMeasure: "pcs",
   categoryId: "",
   supplierId: "",
@@ -40,7 +48,9 @@ const EMPTY_FORM: ProductFormState = {
 
 export function ProductsView() {
   const { hasRole } = useAuth();
+  const toast = useToast();
   const isAdmin = hasRole("ADMIN");
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
 
   const [products, setProducts] = useState<ProductDTO[]>([]);
   const [categories, setCategories] = useState<CategoryDTO[]>([]);
@@ -108,6 +118,10 @@ export function ProductsView() {
       costPrice: String(p.costPrice),
       stockQuantity: String(p.stockQuantity),
       minStockLevel: String(p.minStockLevel),
+      reorderPoint: p.reorderPoint != null ? String(p.reorderPoint) : "",
+      maxStockLevel: p.maxStockLevel != null ? String(p.maxStockLevel) : "",
+      leadTimeDays: p.leadTimeDays != null ? String(p.leadTimeDays) : "7",
+      bundle: Boolean(p.bundle),
       unitOfMeasure: p.unitOfMeasure || "pcs",
       categoryId: p.categoryId ? String(p.categoryId) : "",
       supplierId: p.supplierId ? String(p.supplierId) : "",
@@ -130,6 +144,10 @@ export function ProductsView() {
         costPrice: Number(form.costPrice),
         stockQuantity: Number(form.stockQuantity),
         minStockLevel: Number(form.minStockLevel),
+        reorderPoint: form.reorderPoint ? Number(form.reorderPoint) : null,
+        maxStockLevel: form.maxStockLevel ? Number(form.maxStockLevel) : null,
+        leadTimeDays: form.leadTimeDays ? Number(form.leadTimeDays) : 7,
+        bundle: form.bundle,
         unitOfMeasure: form.unitOfMeasure,
         categoryId: Number(form.categoryId),
         supplierId: form.supplierId ? Number(form.supplierId) : null,
@@ -155,13 +173,19 @@ export function ProductsView() {
     }
   };
 
-  const handleDiscontinue = async (id: number) => {
-    if (!confirm("Discontinue this product?")) return;
+  const handleDiscontinue = (id: number) => {
+    setConfirmDeleteId(id);
+  };
+
+  const confirmDiscontinue = async () => {
+    if (!confirmDeleteId) return;
     try {
-      await apiFetch(`/api/products/${id}`, { method: "DELETE" });
+      await apiFetch(`/api/products/${confirmDeleteId}`, { method: "DELETE" });
+      toast.success("Product discontinued.");
+      setConfirmDeleteId(null);
       await loadData();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to discontinue product");
+      toast.error(err instanceof Error ? err.message : "Failed to discontinue product");
     }
   };
 
@@ -440,6 +464,55 @@ export function ProductsView() {
                   className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 />
               </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Reorder Point
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  placeholder="Optional"
+                  value={form.reorderPoint}
+                  onChange={(e) => setForm({ ...form, reorderPoint: e.target.value })}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Max Stock Level
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  placeholder="Optional"
+                  value={form.maxStockLevel}
+                  onChange={(e) => setForm({ ...form, maxStockLevel: e.target.value })}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Lead Time (Days)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={form.leadTimeDays}
+                  onChange={(e) => setForm({ ...form, leadTimeDays: e.target.value })}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
+              <div className="flex items-center pt-5">
+                <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700">
+                  <input
+                    type="checkbox"
+                    checked={form.bundle}
+                    onChange={(e) => setForm({ ...form, bundle: e.target.checked })}
+                    className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                  />
+                  Kit / Bundle Product (BOM)
+                </label>
+              </div>
               <div className="sm:col-span-2 mt-2 flex justify-end gap-2">
                 <button
                   type="button"
@@ -460,6 +533,16 @@ export function ProductsView() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={confirmDeleteId !== null}
+        onClose={() => setConfirmDeleteId(null)}
+        onConfirm={confirmDiscontinue}
+        title="Discontinue Product"
+        message="Are you sure you want to discontinue this SKU? Historical stock transactions will remain intact."
+        confirmLabel="Discontinue"
+        danger
+      />
     </div>
   );
 }

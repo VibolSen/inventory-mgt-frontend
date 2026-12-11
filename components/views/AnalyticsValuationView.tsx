@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { FiBarChart2, FiDollarSign, FiDownload, FiGlobe, FiTrendingUp } from "react-icons/fi";
+import { FiAlertTriangle, FiBarChart2, FiDollarSign, FiDownload, FiGlobe, FiTrendingUp } from "react-icons/fi";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import {
   Button,
   Card,
@@ -74,11 +75,14 @@ interface LandedResult {
 
 export function AnalyticsValuationView() {
   const toast = useToast();
-  const [tab, setTab] = useState<"valuation" | "abc" | "forecast" | "landed">("valuation");
+  const [tab, setTab] = useState<"valuation" | "abc" | "shrinkage" | "forecast" | "landed">("valuation");
   const [loading, setLoading] = useState(true);
 
   const [valuation, setValuation] = useState<ValuationSummary | null>(null);
   const [abc, setAbc] = useState<AbcRow[]>([]);
+  const [shrinkage, setShrinkage] = useState<
+    { reasonCode: string; unitsLost: number; financialImpact: number }[]
+  >([]);
   const [turnover, setTurnover] = useState<Record<string, number>>({});
   const [aging, setAging] = useState<Record<string, number>>({});
   const [forecast, setForecast] = useState<ForecastRow[]>([]);
@@ -99,11 +103,14 @@ export function AnalyticsValuationView() {
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [vRes, aRes, tRes, agRes, fRes, sRes] = await Promise.all([
+      const [vRes, aRes, tRes, agRes, shRes, fRes, sRes] = await Promise.all([
         apiFetch<ValuationSummary>("/api/valuation/summary"),
         apiFetch<AbcRow[]>("/api/reports/abc"),
         apiFetch<Record<string, number>>("/api/reports/turnover"),
         apiFetch<Record<string, number>>("/api/reports/aging"),
+        apiFetch<{ reasonCode: string; unitsLost: number; financialImpact: number }[]>(
+          "/api/reports/shrinkage"
+        ),
         apiFetch<ForecastRow[]>("/api/forecasting/recommendations?days=30"),
         apiFetch<ShipmentDTO[]>("/api/shipments"),
       ]);
@@ -111,6 +118,7 @@ export function AnalyticsValuationView() {
       setAbc(aRes.data);
       setTurnover(tRes.data);
       setAging(agRes.data);
+      setShrinkage(shRes.data);
       setForecast(fRes.data);
       setShipments(sRes.data);
     } catch (err) {
@@ -225,6 +233,7 @@ export function AnalyticsValuationView() {
         {[
           { id: "valuation", label: "FIFO / WAC Valuation", icon: FiDollarSign },
           { id: "abc", label: "ABC & Aging", icon: FiBarChart2 },
+          { id: "shrinkage", label: "Shrinkage", icon: FiAlertTriangle },
           { id: "forecast", label: "Demand Forecasting", icon: FiTrendingUp },
           { id: "landed", label: "Multi-Currency Landed Cost", icon: FiGlobe },
         ].map((t) => {
@@ -299,6 +308,22 @@ export function AnalyticsValuationView() {
               </Card>
             ))}
           </div>
+          <Card className="p-5">
+            <h3 className="mb-3 text-sm font-semibold text-slate-900">
+              Top SKUs by Inventory Value (ABC Pareto)
+            </h3>
+            <div className="h-64 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={abc.slice(0, 10)}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <XAxis dataKey="sku" tick={{ fontSize: 11 }} />
+                  <YAxis tick={{ fontSize: 11 }} />
+                  <Tooltip />
+                  <Bar dataKey="inventoryValue" fill="#4f46e5" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </Card>
           <Card className="overflow-x-auto">
             <table className="min-w-full divide-y divide-slate-200 text-sm">
               <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -343,6 +368,41 @@ export function AnalyticsValuationView() {
             </table>
           </Card>
         </div>
+      ) : tab === "shrinkage" ? (
+        <Card className="overflow-x-auto">
+          <table className="min-w-full divide-y divide-slate-200 text-sm">
+            <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <tr>
+                <th className="px-4 py-3">Reason Code</th>
+                <th className="px-4 py-3 text-right">Units Lost</th>
+                <th className="px-4 py-3 text-right">Financial Impact</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 bg-white">
+              {shrinkage.length === 0 ? (
+                <tr>
+                  <td colSpan={3} className="px-4 py-8 text-center text-sm text-slate-500">
+                    No shrinkage or write-off variance recorded yet.
+                  </td>
+                </tr>
+              ) : (
+                shrinkage.map((s) => (
+                  <tr key={s.reasonCode}>
+                    <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-800">
+                      {s.reasonCode}
+                    </td>
+                    <td className="px-4 py-3 text-right font-semibold text-rose-600">
+                      {s.unitsLost}
+                    </td>
+                    <td className="px-4 py-3 text-right font-semibold text-slate-900">
+                      {formatCurrency(s.financialImpact)}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </Card>
       ) : tab === "forecast" ? (
         <Card className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200 text-sm">

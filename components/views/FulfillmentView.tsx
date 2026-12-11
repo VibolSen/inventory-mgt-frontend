@@ -2,10 +2,12 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import {
+  FiCamera,
   FiCheckCircle,
   FiList,
   FiPackage,
   FiPlus,
+  FiPrinter,
   FiSend,
   FiTrash2,
   FiXCircle,
@@ -13,6 +15,7 @@ import {
 import { StatusBadge } from "@/components/StatusBadge";
 import { useAuth } from "@/components/AuthProvider";
 import {
+  BarcodeScannerModal,
   Button,
   Card,
   EmptyState,
@@ -58,6 +61,7 @@ export function FulfillmentView() {
   // Pack Verify Modal
   const [packTarget, setPackTarget] = useState<PickListDTO | null>(null);
   const [scanInput, setScanInput] = useState("");
+  const [scannerOpen, setScannerOpen] = useState(false);
   const [verifying, setVerifying] = useState(false);
 
   // Ship Modal
@@ -315,7 +319,16 @@ export function FulfillmentView() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="no-print flex flex-wrap items-center gap-2">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => window.print()}
+                    title="Print Pick / Packing Slip"
+                  >
+                    <FiPrinter className="h-3.5 w-3.5" />
+                    Print Slip
+                  </Button>
                   {(pl.status === "OPEN" || pl.status === "IN_PROGRESS") && canOperate && (
                     <Button
                       size="sm"
@@ -562,14 +575,27 @@ export function FulfillmentView() {
       >
         {packTarget && (
           <form onSubmit={handlePackVerify} className="space-y-4">
-            <Input
-              label="Scan Barcode or SKU"
-              autoFocus
-              required
-              placeholder="Scan barcode or type SKU..."
-              value={scanInput}
-              onChange={(e) => setScanInput(e.target.value)}
-            />
+            <div className="flex items-end gap-2">
+              <div className="flex-1">
+                <Input
+                  label="Scan Barcode or SKU"
+                  autoFocus
+                  required
+                  placeholder="Scan barcode or type SKU..."
+                  value={scanInput}
+                  onChange={(e) => setScanInput(e.target.value)}
+                />
+              </div>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setScannerOpen(true)}
+                title="Open Camera Barcode Scanner"
+              >
+                <FiCamera className="h-4 w-4" />
+                Camera
+              </Button>
+            </div>
             <div className="space-y-1.5 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs">
               {packTarget.items.map((item) => (
                 <div key={item.id} className="flex items-center justify-between">
@@ -633,6 +659,12 @@ export function FulfillmentView() {
           </div>
         </form>
       </Modal>
+      <BarcodeScannerModal
+        open={scannerOpen}
+        onClose={() => setScannerOpen(false)}
+        onDetected={(code) => setScanInput(code)}
+        title="Scan Item Barcode for Pack Verification"
+      />
     </div>
   );
 }
