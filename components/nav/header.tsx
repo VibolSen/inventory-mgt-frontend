@@ -79,9 +79,9 @@ export function Header({
 
   useEffect(() => {
     loadUnread();
-    const timer = setInterval(loadUnread, 60_000);
+    const timer = setInterval(loadUnread, 30_000);
     return () => clearInterval(timer);
-  }, [loadUnread]);
+  }, [loadUnread, pathname]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

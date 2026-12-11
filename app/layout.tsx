@@ -14,6 +14,8 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Inventory IMS — Warehouse & Stock Management",
   description: "Centralized real-time inventory management, receiving, and multi-location stock platform",

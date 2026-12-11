@@ -42,9 +42,7 @@ export function PlatformToolsView() {
   const [whForm, setWhForm] = useState({ name: "", targetUrl: "", eventType: "STOCK_CHANGED" });
   const [savingWh, setSavingWh] = useState(false);
 
-  const [importJson, setImportJson] = useState(
-    '[\n  { "sku": "IMP-DEMO-1", "name": "Imported Item", "unitPrice": 25.00, "costPrice": 12.00, "stockQuantity": 20 }\n]'
-  );
+  const [importJson, setImportJson] = useState("");
   const [importing, setImporting] = useState(false);
 
   const loadWebhooks = useCallback(async () => {
