@@ -7,6 +7,7 @@ import {
   FiCheck,
   FiCheckCircle,
   FiChevronRight,
+  FiGlobe,
   FiLogOut,
   FiMenu,
   FiPackage,
@@ -16,9 +17,10 @@ import {
   FiX,
 } from "react-icons/fi";
 import { useAuth } from "@/components/AuthProvider";
+import { useI18n } from "@/components/I18nProvider";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button, useToast } from "@/components/ui";
-import { apiFetch, formatDateTime } from "@/lib/api";
+import { API_BASE_URL, apiFetch, formatDateTime, getAccessToken } from "@/lib/api";
 import { NotificationDTO, ProductDTO } from "@/lib/types";
 
 const ROUTE_LABELS: Record<string, string> = {
@@ -28,6 +30,7 @@ const ROUTE_LABELS: Record<string, string> = {
   categories: "Categories",
   suppliers: "Suppliers",
   "supplier-portal": "Supplier Portal",
+  portal: "Supplier Portal",
   warehouses: "Warehouses & Bins",
   transfers: "Transfers & Allocations",
   fulfillment: "Fulfillment & Picks",
@@ -53,6 +56,7 @@ export function Header({
   onToggleSidebar: () => void;
 }) {
   const { user, logout, hasRole } = useAuth();
+  const { locale, toggleLocale, t } = useI18n();
   const toast = useToast();
   const pathname = usePathname();
   const router = useRouter();
@@ -60,6 +64,7 @@ export function Header({
 
   // Dynamic Notification Pop-Up Drawer State
   const [unreadCount, setUnreadCount] = useState<number>(0);
+  const [sseConnected, setSseConnected] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifFilter, setNotifFilter] = useState<"unread" | "all">("unread");
   const [notifications, setNotifications] = useState<NotificationDTO[]>([]);
@@ -76,6 +81,8 @@ export function Header({
       ? "/admin"
       : user?.role === "MANAGER"
       ? "/manager"
+      : user?.role === "SUPPLIER"
+      ? "/supplier"
       : "/warehouse_staff";
 
   const loadUnread = useCallback(async () => {
@@ -110,6 +117,38 @@ export function Header({
     const timer = setInterval(loadUnread, 30_000);
     return () => clearInterval(timer);
   }, [loadUnread, pathname]);
+
+  // Real-Time Server-Sent Events (SSE) subscription for live alerts & stock changes
+  useEffect(() => {
+    if (!user) {
+      setSseConnected(false);
+      return;
+    }
+    const token = getAccessToken();
+    if (!token || typeof EventSource === "undefined") return;
+
+    const es = new EventSource(
+      `${API_BASE_URL}/api/realtime/stream?token=${encodeURIComponent(token)}`
+    );
+
+    const onLiveEvent = () => {
+      loadUnread();
+      if (notifOpen) {
+        loadNotifications(notifFilter);
+      }
+    };
+
+    es.addEventListener("CONNECTED", () => setSseConnected(true));
+    es.addEventListener("NOTIFICATION_CREATED", onLiveEvent);
+    es.addEventListener("STOCK_CHANGED", onLiveEvent);
+    es.onopen = () => setSseConnected(true);
+    es.onerror = () => setSseConnected(false);
+
+    return () => {
+      setSseConnected(false);
+      es.close();
+    };
+  }, [user, loadUnread, loadNotifications, notifOpen, notifFilter]);
 
   useEffect(() => {
     if (notifOpen) {
@@ -185,10 +224,17 @@ export function Header({
 
   const segments = pathname.split("/").filter(Boolean);
   const currentSegment = segments[1] || "dashboard";
-  const currentPageLabel = ROUTE_LABELS[currentSegment] || currentSegment;
+  const currentPageLabel = t(
+    `route.${currentSegment}`,
+    ROUTE_LABELS[currentSegment] || currentSegment
+  );
 
   const quickNavMatches = Object.entries(ROUTE_LABELS)
     .filter(([slug, label]) => {
+      if (user?.role === "SUPPLIER") {
+        return ["portal", "settings"].includes(slug);
+      }
+      if (slug === "portal") return false;
       if (
         user?.role === "WAREHOUSE_STAFF" &&
         ["users", "platform", "analytics", "reordering", "supplier-portal", "categories", "suppliers"].includes(slug)
@@ -239,20 +285,37 @@ export function Header({
               className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500 transition hover:border-indigo-300 hover:bg-white hover:text-slate-800"
             >
               <FiSearch className="h-3.5 w-3.5" />
-              <span className="hidden md:inline">Quick search SKUs or pages...</span>
+              <span className="hidden md:inline">{t("header.quickSearch")}</span>
               <kbd className="hidden rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-400 sm:inline">
                 Ctrl K
               </kbd>
+            </button>
+
+            {/* Language Switcher (EN / ខ្មែរ) */}
+            <button
+              type="button"
+              onClick={toggleLocale}
+              title="Switch Language (English / Khmer)"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
+            >
+              <FiGlobe className="h-3.5 w-3.5" />
+              <span>{locale === "en" ? "EN" : "ខ្មែរ"}</span>
             </button>
 
             {/* Dynamic Notification Pop-Up Trigger */}
             <button
               type="button"
               onClick={() => setNotifOpen(true)}
-              title="Notifications"
+              title={sseConnected ? `${t("header.notifications")} (${t("header.liveConnected")})` : t("header.notifications")}
               className="relative rounded-lg border border-slate-200 p-2 text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600"
             >
               <FiBell className="h-4 w-4" />
+              {sseConnected && (
+                <span
+                  aria-label="Live SSE active"
+                  className="absolute bottom-1 right-1 h-1.5 w-1.5 rounded-full bg-emerald-500 ring-2 ring-white"
+                />
+              )}
               {unreadCount > 0 && (
                 <span className="absolute -right-1.5 -top-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white shadow-xs">
                   {unreadCount > 99 ? "99+" : unreadCount}
@@ -264,7 +327,7 @@ export function Header({
             <button
               type="button"
               onClick={() => router.push(`${roleBasePath}/settings`)}
-              title="Settings"
+              title={t("header.settings")}
               className="rounded-lg border border-slate-200 p-2 text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600"
             >
               <FiSettings className="h-4 w-4" />
@@ -275,7 +338,7 @@ export function Header({
             <button
               type="button"
               onClick={logout}
-              title="Sign Out"
+              title={t("header.signOut")}
               className="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
             >
               <FiLogOut className="h-4 w-4" />
@@ -298,8 +361,11 @@ export function Header({
                   <FiBell className="h-4 w-4" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-slate-900">Live Alerts & Notifications</h2>
-                  <p className="text-[11px] text-slate-500">{unreadCount} unread alert(s)</p>
+                  <h2 className="text-sm font-bold text-slate-900">{t("header.notifications")}</h2>
+                  <p className="text-[11px] text-slate-500">
+                    {unreadCount} {t("header.unreadAlerts")}
+                    {sseConnected ? " • Live" : ""}
+                  </p>
                 </div>
               </div>
               <button

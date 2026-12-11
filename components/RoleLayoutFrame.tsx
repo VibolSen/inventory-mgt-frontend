@@ -16,6 +16,8 @@ export function getDefaultRouteForRole(role: Role): string {
       return "/manager/dashboard";
     case "WAREHOUSE_STAFF":
       return "/warehouse_staff/dashboard";
+    case "SUPPLIER":
+      return "/supplier/portal";
     default:
       return "/admin/dashboard";
   }

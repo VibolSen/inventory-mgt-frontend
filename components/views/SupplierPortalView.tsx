@@ -23,7 +23,8 @@ export function SupplierPortalView() {
   const { hasRole } = useAuth();
   const toast = useToast();
   const canManage = hasRole("ADMIN", "MANAGER");
-  const canSubmitAsn = hasRole("ADMIN", "MANAGER", "WAREHOUSE_STAFF");
+  const canSubmitAsn = hasRole("ADMIN", "MANAGER", "WAREHOUSE_STAFF", "SUPPLIER");
+  const canSubmitInvoice = hasRole("ADMIN", "MANAGER", "SUPPLIER");
 
   const [tab, setTab] = useState<"asns" | "invoices">("asns");
   const [asns, setAsns] = useState<SupplierAsnDTO[]>([]);
@@ -165,7 +166,7 @@ export function SupplierPortalView() {
                 Submit ASN
               </Button>
             )}
-            {canManage && (
+            {canSubmitInvoice && (
               <Button onClick={() => setInvModal(true)}>
                 <FiPlus className="h-4 w-4" />
                 Submit Invoice

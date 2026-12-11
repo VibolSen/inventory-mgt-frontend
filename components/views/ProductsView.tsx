@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
-import { FiEdit2, FiPlus, FiSearch, FiTrash2, FiX } from "react-icons/fi";
-import { ConfirmDialog, PageHeader, useToast } from "@/components/ui";
+import { FiEdit2, FiPlus, FiPrinter, FiSearch, FiTrash2, FiX } from "react-icons/fi";
+import { ConfirmDialog, LabelPrintModal, LabelTarget, PageHeader, useToast } from "@/components/ui";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useAuth } from "@/components/AuthProvider";
 import { apiFetch, formatCurrency } from "@/lib/api";
@@ -51,6 +51,7 @@ export function ProductsView() {
   const toast = useToast();
   const isAdmin = hasRole("ADMIN");
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+  const [labelTarget, setLabelTarget] = useState<LabelTarget | null>(null);
 
   const [products, setProducts] = useState<ProductDTO[]>([]);
   const [categories, setCategories] = useState<CategoryDTO[]>([]);
@@ -258,7 +259,7 @@ export function ProductsView() {
                 <th className="px-4 py-3 font-semibold text-right">Cost</th>
                 <th className="px-4 py-3 font-semibold text-right">Stock</th>
                 <th className="px-4 py-3 font-semibold">Status</th>
-                {isAdmin && <th className="px-4 py-3 text-right font-semibold">Actions</th>}
+                <th className="px-4 py-3 text-right font-semibold">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -309,26 +310,45 @@ export function ProductsView() {
                     <td className="px-4 py-3">
                       <StatusBadge status={p.status} />
                     </td>
-                    {isAdmin && (
-                      <td className="px-4 py-3 text-right">
-                        <div className="inline-flex items-center gap-1">
-                          <button
-                            onClick={() => openEdit(p)}
-                            className="rounded-lg p-1.5 text-slate-500 hover:bg-indigo-50 hover:text-indigo-600"
-                            title="Edit"
-                          >
-                            <FiEdit2 className="h-4 w-4" />
-                          </button>
-                          <button
-                            onClick={() => handleDiscontinue(p.id)}
-                            className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
-                            title="Discontinue"
-                          >
-                            <FiTrash2 className="h-4 w-4" />
-                          </button>
-                        </div>
-                      </td>
-                    )}
+                    <td className="px-4 py-3 text-right">
+                      <div className="inline-flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setLabelTarget({
+                              kind: "product",
+                              id: p.id,
+                              title: p.name,
+                              code: p.barcode || p.sku,
+                              subtitle: `SKU: ${p.sku}`,
+                              meta: `${p.unitOfMeasure} • ${formatCurrency(p.unitPrice)}`,
+                            })
+                          }
+                          className="rounded-lg p-1.5 text-slate-500 hover:bg-indigo-50 hover:text-indigo-600"
+                          title="Print Barcode / ZPL Label"
+                        >
+                          <FiPrinter className="h-4 w-4" />
+                        </button>
+                        {isAdmin && (
+                          <>
+                            <button
+                              onClick={() => openEdit(p)}
+                              className="rounded-lg p-1.5 text-slate-500 hover:bg-indigo-50 hover:text-indigo-600"
+                              title="Edit"
+                            >
+                              <FiEdit2 className="h-4 w-4" />
+                            </button>
+                            <button
+                              onClick={() => handleDiscontinue(p.id)}
+                              className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
+                              title="Discontinue"
+                            >
+                              <FiTrash2 className="h-4 w-4" />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </td>
                   </tr>
                 ))
               )}
@@ -543,6 +563,7 @@ export function ProductsView() {
         confirmLabel="Discontinue"
         danger
       />
+      <LabelPrintModal target={labelTarget} onClose={() => setLabelTarget(null)} />
     </div>
   );
 }

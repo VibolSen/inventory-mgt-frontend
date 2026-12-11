@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
-import { FiCompass, FiGrid, FiLayers, FiMapPin, FiPlus, FiX } from "react-icons/fi";
-import { PageHeader } from "@/components/ui";
+import { FiCompass, FiGrid, FiLayers, FiMapPin, FiPlus, FiPrinter, FiX } from "react-icons/fi";
+import { LabelPrintModal, LabelTarget, PageHeader } from "@/components/ui";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useAuth } from "@/components/AuthProvider";
 import { apiFetch } from "@/lib/api";
@@ -29,6 +29,7 @@ export function WarehousesView() {
   const [selectedWhId, setSelectedWhId] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [labelTarget, setLabelTarget] = useState<LabelTarget | null>(null);
 
   // Modals
   const [whModal, setWhModal] = useState(false);
@@ -280,12 +281,13 @@ export function WarehousesView() {
                     <th className="px-4 py-3 font-semibold">Zone / Aisle / Shelf / Bin</th>
                     <th className="px-4 py-3 font-semibold">Type</th>
                     <th className="px-4 py-3 text-right font-semibold">Occupancy / Cap</th>
+                    <th className="px-4 py-3 text-right font-semibold">Label</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {loading ? (
                     <tr>
-                      <td colSpan={5} className="px-4 py-8 text-center text-slate-400">
+                      <td colSpan={6} className="px-4 py-8 text-center text-slate-400">
                         Loading locations...
                       </td>
                     </tr>
@@ -303,6 +305,28 @@ export function WarehousesView() {
                         </td>
                         <td className="px-4 py-3 text-right font-medium text-slate-700">
                           {loc.currentOccupancy} / {loc.maxCapacity ?? "∞"}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setLabelTarget({
+                                kind: "location",
+                                id: loc.id,
+                                title: loc.warehouseName || "Warehouse Bin",
+                                code: loc.code,
+                                subtitle: [loc.zone, loc.aisle, loc.shelf, loc.bin]
+                                  .filter(Boolean)
+                                  .join(" / "),
+                                meta: `Type: ${loc.type}`,
+                              })
+                            }
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-600 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+                            title="Print Bin QR / ZPL Label"
+                          >
+                            <FiPrinter className="h-3.5 w-3.5" />
+                            Label
+                          </button>
                         </td>
                       </tr>
                     ))
@@ -713,6 +737,8 @@ export function WarehousesView() {
           </div>
         </div>
       )}
+
+      <LabelPrintModal target={labelTarget} onClose={() => setLabelTarget(null)} />
     </div>
   );
 }

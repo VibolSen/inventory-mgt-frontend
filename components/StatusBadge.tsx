@@ -23,6 +23,7 @@ const STATUS_STYLES: Record<string, string> = {
   ADMIN: "bg-indigo-50 text-indigo-700 border-indigo-200",
   MANAGER: "bg-teal-50 text-teal-700 border-teal-200",
   WAREHOUSE_STAFF: "bg-amber-50 text-amber-700 border-amber-200",
+  SUPPLIER: "bg-violet-50 text-violet-700 border-violet-200",
   STORAGE: "bg-indigo-50 text-indigo-700 border-indigo-200",
   QUARANTINE: "bg-rose-50 text-rose-700 border-rose-200",
   SHIPPING: "bg-sky-50 text-sky-700 border-sky-200",

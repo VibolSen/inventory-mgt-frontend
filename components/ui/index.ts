@@ -7,3 +7,5 @@ export { Card, EmptyState, TableSkeleton } from "./Card";
 export { PageHeader } from "./PageHeader";
 export { ToastProvider, useToast } from "./ToastProvider";
 export { BarcodeScannerModal } from "./BarcodeScannerModal";
+export { LabelPrintModal } from "./LabelPrintModal";
+export type { LabelTarget } from "./LabelPrintModal";

@@ -16,6 +16,7 @@ const DEMO_ACCOUNTS = [
   { label: "Admin", role: "Back-Office", username: "admin", password: "admin123" },
   { label: "Manager", role: "Operations", username: "manager1", password: "manager123" },
   { label: "Warehouse", role: "Floor Staff", username: "warehouse1", password: "warehouse123" },
+  { label: "Supplier", role: "Vendor Portal", username: "supplier1", password: "supplier123" },
 ];
 
 const HIGHLIGHTS = [
@@ -166,7 +167,7 @@ export default function LoginPage() {
             <p className="mb-2.5 text-xs font-medium text-slate-500">
               Quick-fill demo role accounts
             </p>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {DEMO_ACCOUNTS.map((acc) => (
                 <button
                   key={acc.username}

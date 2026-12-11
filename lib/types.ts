@@ -5,7 +5,7 @@ export interface ApiResponse<T> {
   timestamp?: string;
 }
 
-export type Role = "ADMIN" | "MANAGER" | "WAREHOUSE_STAFF";
+export type Role = "ADMIN" | "MANAGER" | "WAREHOUSE_STAFF" | "SUPPLIER";
 export type UserStatus = "ACTIVE" | "INACTIVE" | "SUSPENDED";
 export type ProductStatus = "ACTIVE" | "INACTIVE" | "DISCONTINUED";
 export type ShipmentStatus =
@@ -36,6 +36,8 @@ export interface UserDTO {
   phone?: string;
   role: Role;
   status: UserStatus;
+  supplierId?: number;
+  assignedWarehouseId?: number;
   createdAt?: string;
   updatedAt?: string;
 }
