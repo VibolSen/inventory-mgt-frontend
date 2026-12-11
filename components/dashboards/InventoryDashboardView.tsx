@@ -4,6 +4,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import {
   FiAlertTriangle,
+  FiArrowUpRight,
   FiLayers,
   FiMapPin,
   FiPackage,
@@ -11,8 +12,18 @@ import {
   FiTruck,
   FiUsers,
 } from "react-icons/fi";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { StatusBadge } from "@/components/StatusBadge";
-import { Button, PageHeader } from "@/components/ui";
+import { Button, Card, PageHeader } from "@/components/ui";
 import { apiFetch, formatDateTime } from "@/lib/api";
 import { DashboardStatsDTO } from "@/lib/types";
 
@@ -52,6 +63,7 @@ export function InventoryDashboardView({
           label: "Total Products",
           value: String(stats.totalProducts),
           sub: `${stats.totalCategories} categories`,
+          href: `${basePath}/products`,
           icon: FiPackage,
           accent: "bg-indigo-50 text-indigo-600",
         },
@@ -59,42 +71,53 @@ export function InventoryDashboardView({
           label: "Low Stock Alerts",
           value: String(stats.lowStockCount),
           sub: "Below minimum threshold",
+          href: `${basePath}/products`,
           icon: FiAlertTriangle,
-          accent: "bg-rose-50 text-rose-600",
+          accent: stats.lowStockCount > 0 ? "bg-rose-50 text-rose-600" : "bg-emerald-50 text-emerald-600",
         },
         {
           label: "Pending Shipments",
           value: String(stats.pendingShipmentsCount),
           sub: `${stats.totalSuppliers} active suppliers`,
+          href: `${basePath}/shipments`,
           icon: FiTruck,
           accent: "bg-amber-50 text-amber-600",
         },
         {
           label: "Warehouses",
           value: String(stats.totalWarehouses),
-          sub: "Active operational facilities",
+          sub: "Active facilities",
+          href: `${basePath}/warehouses`,
           icon: FiMapPin,
           accent: "bg-emerald-50 text-emerald-600",
         },
         {
-          label: "Storage Locations",
+          label: "Storage Bins",
           value: String(stats.totalLocations),
-          sub: "Zones, aisles, shelves & bins",
+          sub: "Zones, aisles & shelves",
+          href: `${basePath}/warehouses`,
           icon: FiLayers,
           accent: "bg-sky-50 text-sky-600",
         },
         {
-          label: "Staff Accounts",
+          label: "Active Operators",
           value: String(stats.totalUsers),
-          sub: "Active RBAC operators",
+          sub: "RBAC staff accounts",
+          href: basePath === "/admin" ? "/admin/users" : `${basePath}/dashboard`,
           icon: FiUsers,
           accent: "bg-violet-50 text-violet-600",
         },
       ]
     : [];
 
+  const lowStockChartData = (stats?.lowStockProducts ?? []).slice(0, 8).map((p) => ({
+    sku: p.sku,
+    Stock: p.stockQuantity,
+    Minimum: p.minStockLevel,
+  }));
+
   return (
-    <div>
+    <div className="space-y-6">
       <PageHeader
         title={title}
         subtitle={subtitle}
@@ -107,7 +130,7 @@ export function InventoryDashboardView({
       />
 
       {error && (
-        <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
           {error} — Make sure the Spring Boot backend is running on{" "}
           <code className="font-mono">http://localhost:8085</code>.
         </div>
@@ -122,48 +145,55 @@ export function InventoryDashboardView({
       ) : (
         stats && (
           <div className="space-y-6">
-            {/* Role-Aware Quick Actions */}
-            <div className="no-print flex flex-wrap items-center gap-2">
-              <Link
-                href={`${basePath}/shipments`}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xs transition hover:border-indigo-300 hover:text-indigo-700"
-              >
-                <FiTruck className="h-3.5 w-3.5" />
-                Receive Shipment
-              </Link>
-              <Link
-                href={`${basePath}/fulfillment`}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xs transition hover:border-indigo-300 hover:text-indigo-700"
-              >
-                <FiPackage className="h-3.5 w-3.5" />
-                Fulfillment & Pick Lists
-              </Link>
-              <Link
-                href={`${basePath}/cycle-counts`}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xs transition hover:border-indigo-300 hover:text-indigo-700"
-              >
-                <FiLayers className="h-3.5 w-3.5" />
-                Blind Cycle Counts
-              </Link>
-              <Link
-                href={`${basePath}/notifications`}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xs transition hover:border-indigo-300 hover:text-indigo-700"
-              >
-                <FiAlertTriangle className="h-3.5 w-3.5" />
-                Proactive Alerts
-              </Link>
+            {/* Operational Priority Banner + Quick Actions */}
+            <div className="no-print flex flex-col gap-3 rounded-xl border border-indigo-100 bg-gradient-to-r from-indigo-50/80 via-white to-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="text-sm text-slate-700">
+                <span className="font-semibold text-slate-900">Operational Snapshot:</span>{" "}
+                <span className="font-semibold text-rose-600">{stats.lowStockCount}</span> SKU(s) need
+                replenishment and{" "}
+                <span className="font-semibold text-amber-700">{stats.pendingShipmentsCount}</span>{" "}
+                inbound shipment(s) are pending receiving.
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href={`${basePath}/shipments`}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700"
+                >
+                  <FiTruck className="h-3.5 w-3.5" />
+                  Receive PO
+                </Link>
+                <Link
+                  href={`${basePath}/fulfillment`}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xs transition hover:border-indigo-300 hover:text-indigo-700"
+                >
+                  <FiPackage className="h-3.5 w-3.5" />
+                  Pick Lists
+                </Link>
+                <Link
+                  href={`${basePath}/cycle-counts`}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xs transition hover:border-indigo-300 hover:text-indigo-700"
+                >
+                  <FiLayers className="h-3.5 w-3.5" />
+                  Cycle Counts
+                </Link>
+              </div>
             </div>
 
+            {/* Clickable KPI Cards */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {kpis.map((kpi) => {
                 const Icon = kpi.icon;
                 return (
-                  <div
+                  <Link
                     key={kpi.label}
-                    className="flex items-start justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
+                    href={kpi.href}
+                    className="group flex items-start justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md"
                   >
                     <div>
-                      <p className="text-xs font-medium text-slate-500">{kpi.label}</p>
+                      <p className="flex items-center gap-1 text-xs font-medium text-slate-500 group-hover:text-indigo-600">
+                        {kpi.label}
+                        <FiArrowUpRight className="h-3.5 w-3.5 opacity-0 transition group-hover:opacity-100" />
+                      </p>
                       <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900">
                         {kpi.value}
                       </p>
@@ -172,11 +202,47 @@ export function InventoryDashboardView({
                     <div className={`rounded-lg p-2.5 ${kpi.accent}`}>
                       <Icon className="h-5 w-5" />
                     </div>
-                  </div>
+                  </Link>
                 );
               })}
             </div>
 
+            {/* Visual Stock Health Chart */}
+            {lowStockChartData.length > 0 && (
+              <Card className="p-5">
+                <div className="mb-3 flex items-center justify-between">
+                  <div>
+                    <h2 className="text-sm font-bold text-slate-900">
+                      Low Stock vs. Minimum Threshold
+                    </h2>
+                    <p className="text-xs text-slate-500">
+                      SKUs currently below target buffer requiring immediate replenishment
+                    </p>
+                  </div>
+                  <Link
+                    href={basePath === "/warehouse_staff" ? `${basePath}/products` : `${basePath}/reordering`}
+                    className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+                  >
+                    {basePath === "/warehouse_staff" ? "View Catalog →" : "Auto Reorder →"}
+                  </Link>
+                </div>
+                <div className="h-56 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={lowStockChartData}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                      <XAxis dataKey="sku" tick={{ fontSize: 11 }} />
+                      <YAxis tick={{ fontSize: 11 }} />
+                      <Tooltip />
+                      <Legend wrapperStyle={{ fontSize: 12 }} />
+                      <Bar dataKey="Stock" fill="#e11d48" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="Minimum" fill="#6366f1" radius={[4, 4, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </Card>
+            )}
+
+            {/* Operational Tables */}
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
               <div className="rounded-xl border border-slate-200 bg-white shadow-xs">
                 <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
@@ -258,19 +324,23 @@ export function InventoryDashboardView({
                       ) : (
                         stats.recentTransactions.map((tx) => (
                           <tr key={tx.id} className="hover:bg-slate-50/70">
-                            <td className="px-5 py-3">
-                              <p className="font-medium text-slate-800">{tx.productName}</p>
-                              <p className="font-mono text-[11px] text-slate-400">{tx.referenceId}</p>
+                            <td className="px-5 py-3 font-medium text-slate-800">
+                              {tx.productName}
+                              <span className="ml-1.5 font-mono text-[11px] text-slate-400">
+                                {tx.productSku}
+                              </span>
                             </td>
                             <td className="px-4 py-3">
                               <StatusBadge status={tx.type} />
                             </td>
                             <td
-                              className={`px-4 py-3 text-right font-semibold ${
+                              className={`px-4 py-3 text-right font-mono text-xs font-semibold ${
                                 tx.quantityChanged >= 0 ? "text-emerald-600" : "text-rose-600"
                               }`}
                             >
-                              {tx.quantityChanged >= 0 ? `+${tx.quantityChanged}` : tx.quantityChanged}
+                              {tx.quantityChanged >= 0
+                                ? `+${tx.quantityChanged}`
+                                : tx.quantityChanged}
                             </td>
                             <td className="px-4 py-3 text-xs text-slate-500">
                               {formatDateTime(tx.createdAt)}

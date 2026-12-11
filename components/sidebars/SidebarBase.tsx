@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FiLogOut, FiX } from "react-icons/fi";
+import { FiX } from "react-icons/fi";
 import { useAuth } from "@/components/AuthProvider";
 import { RoleSidebarProps } from "@/components/RoleLayoutFrame";
 
@@ -13,84 +13,114 @@ export interface SidebarNavItem {
   icon: React.ComponentType<{ className?: string }>;
 }
 
+export interface SidebarNavSection {
+  title: string;
+  items: SidebarNavItem[];
+}
+
 export function SidebarBase({
-  items,
+  sections,
   roleLabel,
   mobileOpen,
   desktopOpen,
   onCloseMobile,
 }: RoleSidebarProps & {
-  items: SidebarNavItem[];
+  sections: SidebarNavSection[];
   roleLabel: string;
 }) {
   const pathname = usePathname();
-  const { logout } = useAuth();
+  const { user } = useAuth();
 
-  const renderLinks = (closeOnClick = false) => (
-    <nav className="flex-1 space-y-1 p-3">
-      {items.map((item) => {
-        const Icon = item.icon;
-        const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            onClick={closeOnClick ? onCloseMobile : undefined}
-            className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-              active
-                ? "bg-indigo-50 text-indigo-700"
-                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-            }`}
-          >
-            <Icon className={`h-4 w-4 ${active ? "text-indigo-600" : "text-slate-400"}`} />
-            {item.label}
-          </Link>
-        );
-      })}
+  const renderNav = (closeOnClick = false) => (
+    <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+      {sections.map((section) => (
+        <div key={section.title}>
+          <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            {section.title}
+          </p>
+          <div className="space-y-0.5">
+            {section.items.map((item) => {
+              const Icon = item.icon;
+              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={closeOnClick ? onCloseMobile : undefined}
+                  className={`group relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium transition-all ${
+                    active
+                      ? "bg-indigo-50/90 text-indigo-700 shadow-[inset_3px_0_0_0_#4f46e5]"
+                      : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
+                  }`}
+                >
+                  <Icon
+                    className={`h-4 w-4 shrink-0 transition-colors ${
+                      active ? "text-indigo-600" : "text-slate-400 group-hover:text-slate-600"
+                    }`}
+                  />
+                  <span className="truncate">{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      ))}
     </nav>
+  );
+
+  const userFooter = user && (
+    <div className="border-t border-slate-200/80 bg-slate-50/70 px-4 py-3">
+      <div className="flex items-center gap-2.5">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
+          {user.fullName
+            .split(" ")
+            .map((w) => w[0])
+            .slice(0, 2)
+            .join("")
+            .toUpperCase()}
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-xs font-semibold text-slate-800">{user.fullName}</p>
+          <p className="truncate text-[11px] text-slate-500">{roleLabel}</p>
+        </div>
+      </div>
+    </div>
   );
 
   return (
     <>
-      {/* Desktop Sidebar */}
+      {/* Desktop Sticky Sidebar */}
       {desktopOpen && (
-        <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex">
-          <div className="flex h-16 items-center gap-2.5 border-b border-slate-200 px-5">
+        <aside className="no-print sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex">
+          <div className="flex h-16 shrink-0 items-center gap-2.5 border-b border-slate-200 px-5">
             <img
               src="/logo/inventory.svg"
               alt="Inventory IMS"
               className="h-9 w-9 shrink-0 object-contain"
             />
-            <div>
-              <p className="text-sm font-bold tracking-tight text-slate-900">Inventory IMS</p>
-              <p className="text-[11px] text-slate-500">{roleLabel}</p>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold tracking-tight text-slate-900">
+                Inventory IMS
+              </p>
+              <p className="truncate text-[11px] text-slate-500">{roleLabel}</p>
             </div>
           </div>
-          {renderLinks(false)}
-          <div className="border-t border-slate-200 p-4">
-            <button
-              type="button"
-              onClick={logout}
-              className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
-            >
-              <FiLogOut className="h-3.5 w-3.5" />
-              Sign Out
-            </button>
-          </div>
+          {renderNav(false)}
+          {userFooter}
         </aside>
       )}
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div className="fixed inset-0 bg-slate-900/40" onClick={onCloseMobile} />
-          <aside className="relative z-10 flex w-64 flex-col bg-white shadow-xl">
-            <div className="flex h-16 items-center justify-between border-b border-slate-200 px-5">
-              <div className="flex items-center gap-2">
+        <div className="no-print fixed inset-0 z-50 flex lg:hidden">
+          <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px]" onClick={onCloseMobile} />
+          <aside className="relative z-10 flex h-full w-72 flex-col bg-white shadow-2xl">
+            <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 px-5">
+              <div className="flex items-center gap-2.5">
                 <img
                   src="/logo/inventory.svg"
                   alt="Inventory IMS"
-                  className="h-7 w-7 shrink-0 object-contain"
+                  className="h-8 w-8 shrink-0 object-contain"
                 />
                 <span className="text-sm font-bold text-slate-900">Inventory IMS</span>
               </div>
@@ -98,21 +128,13 @@ export function SidebarBase({
                 type="button"
                 onClick={onCloseMobile}
                 className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+                aria-label="Close navigation"
               >
                 <FiX className="h-5 w-5" />
               </button>
             </div>
-            {renderLinks(true)}
-            <div className="border-t border-slate-200 p-4">
-              <button
-                type="button"
-                onClick={logout}
-                className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700"
-              >
-                <FiLogOut className="h-3.5 w-3.5" />
-                Sign Out
-              </button>
-            </div>
+            {renderNav(true)}
+            {userFooter}
           </aside>
         </div>
       )}
