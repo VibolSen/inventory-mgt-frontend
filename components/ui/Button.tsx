@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useI18n } from "@/components/I18nProvider";
 
 type Variant = "primary" | "secondary" | "success" | "danger" | "ghost";
 type Size = "sm" | "md" | "lg";
@@ -34,6 +35,20 @@ export function Button({
   children,
   ...props
 }: ButtonProps) {
+  const { locale, tText } = useI18n();
+
+  const renderedChildren =
+    locale === "en"
+      ? children
+      : React.Children.map(children, (child) => {
+          if (typeof child === "string") {
+            const trimmed = child.trim();
+            if (!trimmed) return child;
+            return tText(trimmed);
+          }
+          return child;
+        });
+
   return (
     <button
       disabled={disabled || loading}
@@ -43,7 +58,7 @@ export function Button({
       {loading && (
         <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />
       )}
-      {children}
+      {renderedChildren}
     </button>
   );
 }

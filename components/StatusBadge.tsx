@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useI18n } from "@/components/I18nProvider";
 
 const STATUS_STYLES: Record<string, string> = {
   ACTIVE: "bg-emerald-50 text-emerald-700 border-emerald-200",
@@ -72,14 +73,16 @@ const STATUS_STYLES: Record<string, string> = {
 };
 
 export function StatusBadge({ status }: { status?: string | null }) {
+  const { locale, tText } = useI18n();
   if (!status) return <span className="text-slate-400">—</span>;
   const cls =
     STATUS_STYLES[status] || "bg-slate-100 text-slate-700 border-slate-200";
+  const label = locale === "km" ? tText(status) : status.replace(/_/g, " ");
   return (
     <span
       className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${cls}`}
     >
-      {status.replace(/_/g, " ")}
+      {label === status ? status.replace(/_/g, " ") : label}
     </span>
   );
 }

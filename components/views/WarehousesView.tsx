@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
-import { FiCompass, FiGrid, FiLayers, FiMapPin, FiPlus, FiPrinter, FiX } from "react-icons/fi";
-import { LabelPrintModal, LabelTarget, PageHeader } from "@/components/ui";
+import { FiCompass, FiEdit2, FiGrid, FiLayers, FiMapPin, FiPlus, FiPrinter, FiTrash2, FiX } from "react-icons/fi";
+import { ConfirmDialog, LabelPrintModal, LabelTarget, PageHeader, useToast } from "@/components/ui";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useAuth } from "@/components/AuthProvider";
+import { useI18n } from "@/components/I18nProvider";
 import { apiFetch } from "@/lib/api";
 import {
   InventoryBalanceDTO,
@@ -18,6 +19,8 @@ type TabKey = "locations" | "matrix" | "putaway";
 
 export function WarehousesView() {
   const { hasRole } = useAuth();
+  const { tText, pickLang } = useI18n();
+  const toast = useToast();
   const isAdmin = hasRole("ADMIN");
   const canManageBins = hasRole("ADMIN", "WAREHOUSE_STAFF");
 
@@ -33,9 +36,20 @@ export function WarehousesView() {
 
   // Modals
   const [whModal, setWhModal] = useState(false);
-  const [whForm, setWhForm] = useState({ code: "", name: "", address: "", phone: "" });
+  const [editingWhId, setEditingWhId] = useState<number | null>(null);
+  const [whForm, setWhForm] = useState({
+    code: "",
+    name: "",
+    nameKm: "",
+    address: "",
+    addressKm: "",
+    phone: "",
+  });
+  const [deleteWhId, setDeleteWhId] = useState<number | null>(null);
 
   const [locModal, setLocModal] = useState(false);
+  const [editingLocId, setEditingLocId] = useState<number | null>(null);
+  const [deleteLocId, setDeleteLocId] = useState<number | null>(null);
   const [locForm, setLocForm] = useState({
     warehouseId: "",
     zone: "A",
@@ -88,42 +102,87 @@ export function WarehousesView() {
     loadData();
   }, [loadData]);
 
-  const handleCreateWarehouse = async (e: React.FormEvent) => {
+  const handleSaveWarehouse = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     try {
-      await apiFetch("/api/warehouses", {
-        method: "POST",
-        body: JSON.stringify(whForm),
-      });
+      if (editingWhId) {
+        await apiFetch(`/api/warehouses/${editingWhId}`, {
+          method: "PUT",
+          body: JSON.stringify(whForm),
+        });
+        toast.success("Warehouse updated.");
+      } else {
+        await apiFetch("/api/warehouses", {
+          method: "POST",
+          body: JSON.stringify(whForm),
+        });
+        toast.success("Warehouse created.");
+      }
       setWhModal(false);
-      setWhForm({ code: "", name: "", address: "", phone: "" });
+      setEditingWhId(null);
+      setWhForm({ code: "", name: "", nameKm: "", address: "", addressKm: "", phone: "" });
       await loadData();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to create warehouse");
+      setError(err instanceof Error ? err.message : "Failed to save warehouse");
     }
   };
 
-  const handleCreateLocation = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
+  const confirmDeleteWarehouse = async () => {
+    if (!deleteWhId) return;
     try {
-      await apiFetch("/api/warehouses/locations", {
-        method: "POST",
-        body: JSON.stringify({
-          warehouseId: Number(locForm.warehouseId),
-          zone: locForm.zone,
-          aisle: locForm.aisle,
-          shelf: locForm.shelf,
-          bin: locForm.bin,
-          type: locForm.type,
-          maxCapacity: locForm.maxCapacity ? Number(locForm.maxCapacity) : null,
-        }),
-      });
-      setLocModal(false);
+      await apiFetch(`/api/warehouses/${deleteWhId}`, { method: "DELETE" });
+      toast.success("Warehouse deactivated.");
+      setDeleteWhId(null);
       await loadData();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to create storage bin");
+      toast.error(err instanceof Error ? err.message : "Failed to deactivate warehouse");
+    }
+  };
+
+  const handleSaveLocation = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    const payload = {
+      warehouseId: Number(locForm.warehouseId),
+      zone: locForm.zone,
+      aisle: locForm.aisle,
+      shelf: locForm.shelf,
+      bin: locForm.bin,
+      type: locForm.type,
+      maxCapacity: locForm.maxCapacity ? Number(locForm.maxCapacity) : null,
+    };
+    try {
+      if (editingLocId) {
+        await apiFetch(`/api/warehouses/locations/${editingLocId}`, {
+          method: "PUT",
+          body: JSON.stringify(payload),
+        });
+        toast.success("Storage bin updated.");
+      } else {
+        await apiFetch("/api/warehouses/locations", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+        toast.success("Storage bin created.");
+      }
+      setLocModal(false);
+      setEditingLocId(null);
+      await loadData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to save storage bin");
+    }
+  };
+
+  const confirmDeleteLocation = async () => {
+    if (!deleteLocId) return;
+    try {
+      await apiFetch(`/api/warehouses/locations/${deleteLocId}`, { method: "DELETE" });
+      toast.success("Storage bin deactivated.");
+      setDeleteLocId(null);
+      await loadData();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to deactivate bin");
     }
   };
 
@@ -171,14 +230,19 @@ export function WarehousesView() {
         <div className="flex items-center gap-2">
           {isAdmin && (
             <button
-              onClick={() => setWhModal(true)}
+              onClick={() => {
+                setEditingWhId(null);
+                setWhForm({ code: "", name: "", nameKm: "", address: "", addressKm: "", phone: "" });
+                setWhModal(true);
+              }}
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-              <FiPlus className="h-3.5 w-3.5" /> New Warehouse
+              <FiPlus className="h-3.5 w-3.5" /> {tText("New Warehouse")}
             </button>
           )}
           {canManageBins && (
             <button
               onClick={() => {
+                setEditingLocId(null);
                 setLocForm((prev) => ({
                   ...prev,
                   warehouseId: selectedWhId || (warehouses[0] ? String(warehouses[0].id) : ""),
@@ -187,7 +251,7 @@ export function WarehousesView() {
               }}
               className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
             >
-              <FiPlus className="h-3.5 w-3.5" /> New Bin
+              <FiPlus className="h-3.5 w-3.5" /> {tText("New Bin")}
             </button>
           )}
         </div>
@@ -257,12 +321,51 @@ export function WarehousesView() {
                 key={w.id}
                 className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
               >
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-xs font-bold text-indigo-600">{w.code}</span>
-                  <StatusBadge status={w.active ? "ACTIVE" : "INACTIVE"} />
+                  <div className="flex items-center gap-1.5">
+                    <StatusBadge status={w.active ? "ACTIVE" : "INACTIVE"} />
+                    {isAdmin && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingWhId(w.id);
+                            setWhForm({
+                              code: w.code,
+                              name: w.name,
+                              nameKm: w.nameKm || "",
+                              address: w.address || "",
+                              addressKm: w.addressKm || "",
+                              phone: w.phone || "",
+                            });
+                            setWhModal(true);
+                          }}
+                          title="Edit Warehouse"
+                          className="rounded-lg p-1 text-slate-400 hover:bg-indigo-50 hover:text-indigo-600"
+                        >
+                          <FiEdit2 className="h-3.5 w-3.5" />
+                        </button>
+                        {w.active && (
+                          <button
+                            type="button"
+                            onClick={() => setDeleteWhId(w.id)}
+                            title="Deactivate Warehouse"
+                            className="rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                          >
+                            <FiTrash2 className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </div>
                 </div>
-                <h3 className="mt-1 text-sm font-bold text-slate-900">{w.name}</h3>
-                <p className="mt-0.5 text-xs text-slate-500">{w.address || "No address"}</p>
+                <h3 className="mt-1 text-sm font-bold text-slate-900">
+                  {pickLang(w.name, w.nameKm)}
+                </h3>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  {pickLang(w.address, w.addressKm) || "No address"}
+                </p>
                 <p className="mt-2 text-xs font-medium text-slate-600">
                   <FiMapPin className="mr-1 inline h-3.5 w-3.5 text-slate-400" />
                   {w.locationCount} storage bins configured
@@ -307,26 +410,60 @@ export function WarehousesView() {
                           {loc.currentOccupancy} / {loc.maxCapacity ?? "∞"}
                         </td>
                         <td className="px-4 py-3 text-right">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setLabelTarget({
-                                kind: "location",
-                                id: loc.id,
-                                title: loc.warehouseName || "Warehouse Bin",
-                                code: loc.code,
-                                subtitle: [loc.zone, loc.aisle, loc.shelf, loc.bin]
-                                  .filter(Boolean)
-                                  .join(" / "),
-                                meta: `Type: ${loc.type}`,
-                              })
-                            }
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-600 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
-                            title="Print Bin QR / ZPL Label"
-                          >
-                            <FiPrinter className="h-3.5 w-3.5" />
-                            Label
-                          </button>
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setLabelTarget({
+                                  kind: "location",
+                                  id: loc.id,
+                                  title: loc.warehouseName || "Warehouse Bin",
+                                  code: loc.code,
+                                  subtitle: [loc.zone, loc.aisle, loc.shelf, loc.bin]
+                                    .filter(Boolean)
+                                    .join(" / "),
+                                  meta: `Type: ${loc.type}`,
+                                })
+                              }
+                              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-600 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+                              title="Print Bin QR / ZPL Label"
+                            >
+                              <FiPrinter className="h-3.5 w-3.5" />
+                              {tText("Label")}
+                            </button>
+                            {canManageBins && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingLocId(loc.id);
+                                  setLocForm({
+                                    warehouseId: String(loc.warehouseId),
+                                    zone: loc.zone || "",
+                                    aisle: loc.aisle || "",
+                                    shelf: loc.shelf || "",
+                                    bin: loc.bin || "",
+                                    type: loc.type,
+                                    maxCapacity: loc.maxCapacity != null ? String(loc.maxCapacity) : "",
+                                  });
+                                  setLocModal(true);
+                                }}
+                                title="Edit Storage Bin"
+                                className="rounded-lg p-1.5 text-slate-400 hover:bg-indigo-50 hover:text-indigo-600"
+                              >
+                                <FiEdit2 className="h-3.5 w-3.5" />
+                              </button>
+                            )}
+                            {isAdmin && (
+                              <button
+                                type="button"
+                                onClick={() => setDeleteLocId(loc.id)}
+                                title="Deactivate Storage Bin"
+                                className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                              >
+                                <FiTrash2 className="h-3.5 w-3.5" />
+                              </button>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     ))
@@ -492,17 +629,25 @@ export function WarehousesView() {
         </div>
       )}
 
-      {/* Create Warehouse Modal */}
+      {/* Create / Edit Warehouse Modal */}
       {whModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-base font-bold text-slate-900">New Warehouse / Facility</h2>
-              <button onClick={() => setWhModal(false)} className="text-slate-400">
+              <h2 className="text-base font-bold text-slate-900">
+                {editingWhId ? "Edit Warehouse / Facility" : "New Warehouse / Facility"}
+              </h2>
+              <button
+                onClick={() => {
+                  setWhModal(false);
+                  setEditingWhId(null);
+                }}
+                className="text-slate-400"
+              >
                 <FiX className="h-5 w-5" />
               </button>
             </div>
-            <form onSubmit={handleCreateWarehouse} className="space-y-3">
+            <form onSubmit={handleSaveWarehouse} className="space-y-3">
               <div>
                 <label className="mb-1 block text-xs font-semibold text-slate-700">Code *</label>
                 <input
@@ -513,22 +658,48 @@ export function WarehousesView() {
                   className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 />
               </div>
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Name *</label>
-                <input
-                  required
-                  value={whForm.name}
-                  onChange={(e) => setWhForm({ ...whForm, name: e.target.value })}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">Name (EN) *</label>
+                  <input
+                    required
+                    value={whForm.name}
+                    onChange={(e) => setWhForm({ ...whForm, name: e.target.value })}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    Name (ខ្មែរ / KM)
+                  </label>
+                  <input
+                    placeholder="ឈ្មោះឃ្លាំង"
+                    value={whForm.nameKm}
+                    onChange={(e) => setWhForm({ ...whForm, nameKm: e.target.value })}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  />
+                </div>
               </div>
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Address</label>
-                <input
-                  value={whForm.address}
-                  onChange={(e) => setWhForm({ ...whForm, address: e.target.value })}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">Address (EN)</label>
+                  <input
+                    value={whForm.address}
+                    onChange={(e) => setWhForm({ ...whForm, address: e.target.value })}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    Address (ខ្មែរ / KM)
+                  </label>
+                  <input
+                    placeholder="អាសយដ្ឋានឃ្លាំង"
+                    value={whForm.addressKm}
+                    onChange={(e) => setWhForm({ ...whForm, addressKm: e.target.value })}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  />
+                </div>
               </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button
@@ -542,7 +713,7 @@ export function WarehousesView() {
                   type="submit"
                   className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white"
                 >
-                  Create
+                  {editingWhId ? tText("Save") : tText("Create")}
                 </button>
               </div>
             </form>
@@ -550,17 +721,25 @@ export function WarehousesView() {
         </div>
       )}
 
-      {/* Create Location Modal */}
+      {/* Create / Edit Location Modal */}
       {locModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-base font-bold text-slate-900">New Storage Bin</h2>
-              <button onClick={() => setLocModal(false)} className="text-slate-400">
+              <h2 className="text-base font-bold text-slate-900">
+                {editingLocId ? "Edit Storage Bin" : "New Storage Bin"}
+              </h2>
+              <button
+                onClick={() => {
+                  setLocModal(false);
+                  setEditingLocId(null);
+                }}
+                className="text-slate-400"
+              >
                 <FiX className="h-5 w-5" />
               </button>
             </div>
-            <form onSubmit={handleCreateLocation} className="space-y-3">
+            <form onSubmit={handleSaveLocation} className="space-y-3">
               <div>
                 <label className="mb-1 block text-xs font-semibold text-slate-700">
                   Warehouse *
@@ -633,7 +812,7 @@ export function WarehousesView() {
                   type="submit"
                   className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white"
                 >
-                  Create Bin
+                  {editingLocId ? tText("Save") : tText("Create Bin")}
                 </button>
               </div>
             </form>
@@ -739,6 +918,26 @@ export function WarehousesView() {
       )}
 
       <LabelPrintModal target={labelTarget} onClose={() => setLabelTarget(null)} />
+
+      <ConfirmDialog
+        open={deleteWhId !== null}
+        onClose={() => setDeleteWhId(null)}
+        onConfirm={confirmDeleteWarehouse}
+        title="Deactivate Warehouse"
+        message="Deactivate this warehouse? Existing stock history will remain intact."
+        confirmLabel="Confirm"
+        danger
+      />
+
+      <ConfirmDialog
+        open={deleteLocId !== null}
+        onClose={() => setDeleteLocId(null)}
+        onConfirm={confirmDeleteLocation}
+        title="Deactivate Storage Bin"
+        message="Deactivate this storage bin? Historical balances remain preserved."
+        confirmLabel="Confirm"
+        danger
+      />
     </div>
   );
 }

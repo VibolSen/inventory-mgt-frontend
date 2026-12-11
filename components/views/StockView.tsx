@@ -5,6 +5,7 @@ import { FiCheck, FiPlus, FiShield, FiX } from "react-icons/fi";
 import { PageHeader } from "@/components/ui";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useAuth } from "@/components/AuthProvider";
+import { useI18n } from "@/components/I18nProvider";
 import { apiFetch, formatCurrency, formatDateTime } from "@/lib/api";
 import {
   AdjustmentReasonCode,
@@ -24,6 +25,7 @@ const REASON_CODES: AdjustmentReasonCode[] = [
 
 export function StockView() {
   const { hasRole } = useAuth();
+  const { tText } = useI18n();
   const isAdmin = hasRole("ADMIN");
   const canAdjust = hasRole("ADMIN", "WAREHOUSE_STAFF");
 
@@ -128,7 +130,7 @@ export function StockView() {
             }}
             className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700">
             <FiPlus className="h-4 w-4" />
-            Adjust Stock
+            {tText("Adjust Stock")}
           </button>
         )
       }
@@ -174,13 +176,13 @@ export function StockView() {
                     onClick={() => handleApproval(tx.id, false)}
                     className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 font-semibold text-rose-700 hover:bg-rose-100"
                   >
-                    <FiX className="h-3.5 w-3.5" /> Reject
+                    <FiX className="h-3.5 w-3.5" /> {tText("Reject")}
                   </button>
                   <button
                     onClick={() => handleApproval(tx.id, true)}
                     className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-700"
                   >
-                    <FiCheck className="h-3.5 w-3.5" /> Approve
+                    <FiCheck className="h-3.5 w-3.5" /> {tText("Approve")}
                   </button>
                 </div>
               </div>
@@ -196,8 +198,8 @@ export function StockView() {
           onChange={(e) => setTypeFilter(e.target.value)}
           className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700"
         >
-          <option value="">All Transaction Types</option>
-          {(["SALE", "RECEIVING", "ADJUSTMENT", "DAMAGE", "RETURN"] as TransactionType[]).map(
+          <option value="">{tText("All Transaction Types")}</option>
+          {(["RECEIVING", "ADJUSTMENT", "DAMAGE", "RETURN"] as TransactionType[]).map(
             (t) => (
               <option key={t} value={t}>
                 {t}

@@ -135,7 +135,7 @@ export function LabelPrintModal({
     >
       <div className="space-y-5">
         {/* Printable Label Preview */}
-        <div className="mx-auto max-w-sm rounded-xl border-2 border-dashed border-slate-300 bg-white p-5 text-center shadow-xs">
+        <div className="label-preview-light mx-auto max-w-sm rounded-xl border-2 border-dashed border-slate-300 bg-white p-5 text-center shadow-xs">
           <div className="mb-2 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-indigo-600">
             <FiTag className="h-3.5 w-3.5" />
             <span>{target.kind === "product" ? "INVENTORY SKU LABEL" : "BIN LOCATION LABEL"}</span>

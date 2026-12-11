@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FiX } from "react-icons/fi";
 import { useAuth } from "@/components/AuthProvider";
+import { useI18n } from "@/components/I18nProvider";
 import { RoleSidebarProps } from "@/components/RoleLayoutFrame";
 
 export interface SidebarNavItem {
@@ -30,7 +31,9 @@ export function SidebarBase({
 }) {
   const pathname = usePathname();
   const { user } = useAuth();
+  const { tText } = useI18n();
   const collapsed = !desktopOpen;
+  const displayRoleLabel = tText(roleLabel);
 
   const initials = user
     ? user.fullName
@@ -47,7 +50,7 @@ export function SidebarBase({
         <div key={section.title}>
           {!iconOnly ? (
             <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              {section.title}
+              {tText(section.title)}
             </p>
           ) : (
             sIdx > 0 && <div className="mx-2 mb-2 border-t border-slate-100" />
@@ -56,11 +59,12 @@ export function SidebarBase({
             {section.items.map((item) => {
               const Icon = item.icon;
               const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+              const label = tText(item.label);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  title={iconOnly ? item.label : undefined}
+                  title={iconOnly ? label : undefined}
                   onClick={closeOnClick ? onCloseMobile : undefined}
                   className={`group relative flex items-center rounded-lg font-medium transition-all ${
                     iconOnly
@@ -79,7 +83,7 @@ export function SidebarBase({
                       active ? "text-indigo-600" : "text-slate-400 group-hover:text-slate-600"
                     }`}
                   />
-                  {!iconOnly && <span className="truncate">{item.label}</span>}
+                  {!iconOnly && <span className="truncate">{label}</span>}
                 </Link>
               );
             })}
@@ -124,7 +128,7 @@ export function SidebarBase({
             className={`border-t border-slate-200/80 bg-slate-50/70 py-3 ${
               collapsed ? "flex justify-center px-2" : "px-4"
             }`}
-            title={collapsed ? `${user.fullName} (${roleLabel})` : undefined}
+            title={collapsed ? `${user.fullName} (${displayRoleLabel})` : undefined}
           >
             <div className="flex items-center gap-2.5">
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
@@ -133,7 +137,7 @@ export function SidebarBase({
               {!collapsed && (
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-xs font-semibold text-slate-800">{user.fullName}</p>
-                  <p className="truncate text-[11px] text-slate-500">{roleLabel}</p>
+                  <p className="truncate text-[11px] text-slate-500">{displayRoleLabel}</p>
                 </div>
               )}
             </div>
@@ -173,7 +177,7 @@ export function SidebarBase({
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-xs font-semibold text-slate-800">{user.fullName}</p>
-                    <p className="truncate text-[11px] text-slate-500">{roleLabel}</p>
+                    <p className="truncate text-[11px] text-slate-500">{displayRoleLabel}</p>
                   </div>
                 </div>
               </div>

@@ -53,7 +53,9 @@ export interface AuthResponse {
 export interface CategoryDTO {
   id: number;
   name: string;
+  nameKm?: string;
   description?: string;
+  descriptionKm?: string;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -61,6 +63,7 @@ export interface CategoryDTO {
 export interface SupplierDTO {
   id: number;
   name: string;
+  nameKm?: string;
   contactPerson?: string;
   email?: string;
   phone?: string;
@@ -74,7 +77,9 @@ export interface ProductDTO {
   id: number;
   sku: string;
   name: string;
+  nameKm?: string;
   description?: string;
+  descriptionKm?: string;
   barcode?: string;
   unitPrice: number;
   costPrice: number;
@@ -186,7 +191,9 @@ export interface WarehouseDTO {
   id: number;
   code: string;
   name: string;
+  nameKm?: string;
   address?: string;
+  addressKm?: string;
   phone?: string;
   active: boolean;
   locationCount: number;

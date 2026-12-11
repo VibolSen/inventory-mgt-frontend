@@ -4,11 +4,13 @@ import React, { useEffect, useState, useCallback } from "react";
 import { FiEdit2, FiMail, FiPhone, FiPlus, FiTrash2, FiX } from "react-icons/fi";
 import { PageHeader } from "@/components/ui";
 import { useAuth } from "@/components/AuthProvider";
+import { useI18n } from "@/components/I18nProvider";
 import { apiFetch } from "@/lib/api";
 import { SupplierDTO } from "@/lib/types";
 
 const EMPTY_SUPPLIER = {
   name: "",
+  nameKm: "",
   contactPerson: "",
   email: "",
   phone: "",
@@ -19,6 +21,7 @@ const EMPTY_SUPPLIER = {
 
 export function SuppliersView() {
   const { hasRole } = useAuth();
+  const { tText, pickLang } = useI18n();
   const isAdmin = hasRole("ADMIN");
   const [suppliers, setSuppliers] = useState<SupplierDTO[]>([]);
   const [loading, setLoading] = useState(true);
@@ -89,7 +92,7 @@ export function SuppliersView() {
             }}
             className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700">
             <FiPlus className="h-4 w-4" />
-            New Supplier
+            {tText("New Supplier")}
           </button>
         )
       }
@@ -111,7 +114,9 @@ export function SuppliersView() {
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900">{s.name}</h3>
+                  <h3 className="text-sm font-bold text-slate-900">
+                    {pickLang(s.name, s.nameKm)}
+                  </h3>
                   <p className="text-xs text-slate-500">
                     Contact: {s.contactPerson || "—"} • Terms: {s.paymentTerms || "—"}
                   </p>
@@ -123,6 +128,7 @@ export function SuppliersView() {
                         setEditingId(s.id);
                         setForm({
                           name: s.name,
+                          nameKm: s.nameKm || "",
                           contactPerson: s.contactPerson || "",
                           email: s.email || "",
                           phone: s.phone || "",
@@ -175,12 +181,23 @@ export function SuppliersView() {
               </button>
             </div>
             <form onSubmit={handleSave} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Name *</label>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">Name (EN) *</label>
                 <input
                   required
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Name (ខ្មែរ / KM)
+                </label>
+                <input
+                  placeholder="ឈ្មោះអ្នកផ្គត់ផ្គង់"
+                  value={form.nameKm}
+                  onChange={(e) => setForm({ ...form, nameKm: e.target.value })}
                   className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 />
               </div>

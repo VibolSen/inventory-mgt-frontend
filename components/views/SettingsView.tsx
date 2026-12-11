@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { FiBell, FiLock, FiSave, FiSend, FiSettings, FiSliders, FiUser } from "react-icons/fi";
+import { FiBell, FiLock, FiMoon, FiSave, FiSend, FiSettings, FiSliders, FiSun, FiUser } from "react-icons/fi";
 import { useAuth } from "@/components/AuthProvider";
+import { useI18n } from "@/components/I18nProvider";
+import { useTheme } from "@/components/ThemeProvider";
 import {
   Button,
   Card,
@@ -37,6 +39,8 @@ interface SystemSettingDTO {
 
 export function SettingsView() {
   const { user, hasRole } = useAuth();
+  const { tText } = useI18n();
+  const { theme, setTheme } = useTheme();
   const toast = useToast();
   const isAdmin = hasRole("ADMIN");
 
@@ -198,52 +202,69 @@ export function SettingsView() {
         subtitle="Manage your operator profile, password security, organization details, and inventory governance thresholds."
       />
 
-      {/* Tabs */}
-      <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-xs">
-        <button
-          type="button"
-          onClick={() => setTab("profile")}
-          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition ${
-            tab === "profile"
-              ? "bg-indigo-600 text-white shadow-xs"
-              : "text-slate-600 hover:bg-slate-50"
-          }`}
-        >
-          <FiUser className="h-4 w-4" />
-          My Profile & Password
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab("system")}
-          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition ${
-            tab === "system"
-              ? "bg-indigo-600 text-white shadow-xs"
-              : "text-slate-600 hover:bg-slate-50"
-          }`}
-        >
-          <FiSliders className="h-4 w-4" />
-          Organization & Inventory Rules
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab("alerts")}
-          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition ${
-            tab === "alerts"
-              ? "bg-indigo-600 text-white shadow-xs"
-              : "text-slate-600 hover:bg-slate-50"
-          }`}
-        >
-          <FiBell className="h-4 w-4" />
-          Alert Channels (Email / Telegram / Slack)
-        </button>
-      </div>
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+        {/* Settings Sub-Sidebar */}
+        <aside className="w-full shrink-0 rounded-xl border border-slate-200 bg-white p-2 shadow-xs lg:sticky lg:top-20 lg:w-64">
+          <p className="px-3 pb-1.5 pt-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            {tText("Settings")}
+          </p>
+          <nav className="space-y-1">
+            {[
+              {
+                id: "profile" as const,
+                label: tText("My Profile & Password"),
+                desc: "Account details & password",
+                icon: FiUser,
+              },
+              {
+                id: "system" as const,
+                label: tText("Organization & Inventory Rules"),
+                desc: "Company, currency & thresholds",
+                icon: FiSliders,
+              },
+              {
+                id: "alerts" as const,
+                label: tText("Alert Channels (Email / Telegram / Slack)"),
+                desc: "External alert webhooks & bots",
+                icon: FiBell,
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              const active = tab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setTab(item.id)}
+                  className={`flex w-full items-start gap-2.5 rounded-lg px-3 py-2.5 text-left transition ${
+                    active
+                      ? "bg-indigo-50/90 text-indigo-700 shadow-[inset_3px_0_0_0_#4f46e5]"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  }`}
+                >
+                  <Icon
+                    className={`mt-0.5 h-4 w-4 shrink-0 ${
+                      active ? "text-indigo-600" : "text-slate-400"
+                    }`}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-xs font-semibold">{item.label}</p>
+                    <p className="truncate text-[11px] text-slate-400">{item.desc}</p>
+                  </div>
+                </button>
+              );
+            })}
+          </nav>
+        </aside>
 
+        {/* Active Settings Content Panel */}
+        <div className="min-w-0 flex-1">
       {loading ? (
         <Card>
           <TableSkeleton rows={4} cols={2} />
         </Card>
       ) : tab === "profile" ? (
-        <Card className="max-w-2xl p-6">
+        <Card className="max-w-3xl p-6">
           <form onSubmit={handleSaveProfile} className="space-y-5">
             <div>
               <h3 className="flex items-center gap-2 text-base font-semibold text-slate-900">
@@ -300,10 +321,47 @@ export function SettingsView() {
               </div>
             </div>
 
+            <div className="border-t border-slate-100 pt-5">
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                {theme === "dark" ? (
+                  <FiMoon className="h-4 w-4 text-indigo-600" />
+                ) : (
+                  <FiSun className="h-4 w-4 text-indigo-600" />
+                )}
+                {tText("Appearance")}
+              </h3>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => setTheme("light")}
+                  className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold transition ${
+                    theme === "light"
+                      ? "border-indigo-600 bg-indigo-50 text-indigo-700"
+                      : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                  }`}
+                >
+                  <FiSun className="h-3.5 w-3.5" />
+                  {tText("Light Mode")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTheme("dark")}
+                  className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold transition ${
+                    theme === "dark"
+                      ? "border-indigo-600 bg-indigo-50 text-indigo-700"
+                      : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                  }`}
+                >
+                  <FiMoon className="h-3.5 w-3.5" />
+                  {tText("Dark Mode")}
+                </button>
+              </div>
+            </div>
+
             <div className="flex justify-end pt-2">
               <Button type="submit" loading={savingProfile}>
                 <FiSave className="h-4 w-4" />
-                Save Profile
+                {tText("Save Profile")}
               </Button>
             </div>
           </form>
@@ -406,11 +464,11 @@ export function SettingsView() {
                   onClick={handleTestAlerts}
                 >
                   <FiSend className="h-4 w-4" />
-                  Send Test Alert
+                  {tText("Send Test Alert")}
                 </Button>
                 <Button type="submit" loading={savingSys}>
                   <FiSave className="h-4 w-4" />
-                  Save Alert Channels
+                  {tText("Save Alert Channels")}
                 </Button>
               </div>
             )}
@@ -556,13 +614,15 @@ export function SettingsView() {
               <div className="flex justify-end pt-2">
                 <Button type="submit" loading={savingSys}>
                   <FiSave className="h-4 w-4" />
-                  Save System Settings
+                  {tText("Save System Settings")}
                 </Button>
               </div>
             )}
           </form>
         </Card>
       )}
+        </div>
+      </div>
     </div>
   );
 }

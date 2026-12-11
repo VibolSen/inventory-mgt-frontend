@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useI18n } from "@/components/I18nProvider";
 
 export function Card({
   className = "",
@@ -27,6 +28,7 @@ export function EmptyState({
   description?: string;
   action?: React.ReactNode;
 }) {
+  const { tText } = useI18n();
   return (
     <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white px-6 py-12 text-center">
       {Icon && (
@@ -34,8 +36,8 @@ export function EmptyState({
           <Icon className="h-6 w-6" />
         </div>
       )}
-      <p className="text-sm font-semibold text-slate-800">{title}</p>
-      {description && <p className="mt-1 max-w-sm text-xs text-slate-500">{description}</p>}
+      <p className="text-sm font-semibold text-slate-800">{tText(title)}</p>
+      {description && <p className="mt-1 max-w-sm text-xs text-slate-500">{tText(description)}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   );

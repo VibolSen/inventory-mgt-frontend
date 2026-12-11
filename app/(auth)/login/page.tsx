@@ -7,10 +7,15 @@ import {
   FiCheckCircle,
   FiEye,
   FiEyeOff,
+  FiGlobe,
   FiLock,
+  FiMoon,
+  FiSun,
   FiUser,
 } from "react-icons/fi";
 import { useAuth } from "@/components/AuthProvider";
+import { useI18n } from "@/components/I18nProvider";
+import { useTheme } from "@/components/ThemeProvider";
 
 const DEMO_ACCOUNTS = [
   { label: "Admin", role: "Back-Office", username: "admin", password: "admin123" },
@@ -27,6 +32,8 @@ const HIGHLIGHTS = [
 
 export default function LoginPage() {
   const { login } = useAuth();
+  const { locale, toggleLocale, tText } = useI18n();
+  const { theme, toggleTheme } = useTheme();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -49,12 +56,12 @@ export default function LoginPage() {
   return (
     <div className="grid min-h-screen grid-cols-1 bg-slate-50 lg:grid-cols-12">
       {/* Left Enterprise Brand Panel */}
-      <div className="relative hidden flex-col justify-between overflow-hidden bg-slate-900 p-12 text-white lg:col-span-5 lg:flex">
-        <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-indigo-500/20 blur-3xl" />
-        <div className="absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-sky-500/20 blur-3xl" />
+      <div className="relative hidden flex-col justify-between overflow-hidden border-r border-slate-200 bg-gradient-to-br from-indigo-50 via-white to-sky-50 p-12 text-slate-900 lg:col-span-5 lg:flex">
+        <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-indigo-200/40 blur-3xl" />
+        <div className="absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-sky-200/40 blur-3xl" />
 
         <div className="relative flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 p-1.5 ring-1 ring-white/15">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white p-1.5 shadow-xs ring-1 ring-slate-200">
             <img
               src="/logo/inventory.svg"
               alt="Inventory IMS"
@@ -62,19 +69,19 @@ export default function LoginPage() {
             />
           </div>
           <div>
-            <p className="text-base font-bold tracking-tight">Inventory IMS</p>
-            <p className="text-xs text-slate-400">Enterprise Warehouse & Stock Control</p>
+            <p className="text-base font-bold tracking-tight text-slate-900">Inventory IMS</p>
+            <p className="text-xs text-slate-500">{tText("Enterprise Warehouse & Stock Control")}</p>
           </div>
         </div>
 
         <div className="relative space-y-6">
-          <h2 className="text-3xl font-bold leading-tight tracking-tight">
-            Real-time visibility from receiving dock to outbound dispatch.
+          <h2 className="text-3xl font-bold leading-tight tracking-tight text-slate-900">
+            {tText("Real-time visibility from receiving dock to outbound dispatch.")}
           </h2>
-          <ul className="space-y-3 text-sm text-slate-300">
+          <ul className="space-y-3 text-sm text-slate-600">
             {HIGHLIGHTS.map((item) => (
               <li key={item} className="flex items-start gap-2.5">
-                <FiCheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                <FiCheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" />
                 <span>{item}</span>
               </li>
             ))}
@@ -87,7 +94,27 @@ export default function LoginPage() {
       </div>
 
       {/* Right Sign-In Form */}
-      <div className="flex items-center justify-center p-6 lg:col-span-7">
+      <div className="relative flex items-center justify-center p-6 lg:col-span-7">
+        <div className="absolute right-6 top-6 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            title={theme === "dark" ? tText("Light Mode") : tText("Dark Mode")}
+            aria-label="Toggle theme"
+            className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-600 shadow-xs transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
+          >
+            {theme === "dark" ? <FiSun className="h-3.5 w-3.5 text-amber-400" /> : <FiMoon className="h-3.5 w-3.5" />}
+          </button>
+          <button
+            type="button"
+            onClick={toggleLocale}
+            title="Switch Language (English / Khmer)"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 shadow-xs transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
+          >
+            <FiGlobe className="h-3.5 w-3.5" />
+            <span>{locale === "en" ? "EN" : "ខ្មែរ"}</span>
+          </button>
+        </div>
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -100,9 +127,11 @@ export default function LoginPage() {
               alt="Inventory IMS"
               className="mb-3 h-12 w-12 object-contain lg:hidden"
             />
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">Welcome back</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+              {tText("Welcome back")}
+            </h1>
             <p className="mt-1 text-sm text-slate-500">
-              Sign in with your operator account to access your workspace
+              {tText("Sign in with your operator account to access your workspace")}
             </p>
           </div>
 
@@ -115,7 +144,9 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">Username</label>
+              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                {tText("Username")}
+              </label>
               <div className="relative">
                 <FiUser className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input
@@ -131,7 +162,9 @@ export default function LoginPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">Password</label>
+              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                {tText("Password")}
+              </label>
               <div className="relative">
                 <FiLock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input
@@ -159,13 +192,13 @@ export default function LoginPage() {
               disabled={submitting}
               className="w-full rounded-lg bg-indigo-600 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-60"
             >
-              {submitting ? "Signing in..." : "Sign In"}
+              {submitting ? tText("Signing in...") : tText("Sign In")}
             </button>
           </form>
 
           <div className="mt-6 border-t border-slate-100 pt-5">
             <p className="mb-2.5 text-xs font-medium text-slate-500">
-              Quick-fill demo role accounts
+              {tText("Quick-fill demo role accounts")}
             </p>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {DEMO_ACCOUNTS.map((acc) => (

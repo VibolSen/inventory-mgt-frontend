@@ -1,6 +1,7 @@
 export { Button } from "./Button";
 export type { ButtonProps } from "./Button";
 export { Modal } from "./Modal";
+export { DetailDrawer } from "./DetailDrawer";
 export { ConfirmDialog } from "./ConfirmDialog";
 export { Input, Select, Textarea } from "./FormFields";
 export { Card, EmptyState, TableSkeleton } from "./Card";

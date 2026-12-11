@@ -23,6 +23,7 @@ import {
   YAxis,
 } from "recharts";
 import { StatusBadge } from "@/components/StatusBadge";
+import { useI18n } from "@/components/I18nProvider";
 import { Button, Card, PageHeader } from "@/components/ui";
 import { apiFetch, formatDateTime } from "@/lib/api";
 import { DashboardStatsDTO } from "@/lib/types";
@@ -36,6 +37,7 @@ export function InventoryDashboardView({
   title: string;
   subtitle: string;
 }) {
+  const { tText } = useI18n();
   const [stats, setStats] = useState<DashboardStatsDTO | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -60,7 +62,7 @@ export function InventoryDashboardView({
   const kpis = stats
     ? [
         {
-          label: "Total Products",
+          label: tText("Total Products"),
           value: String(stats.totalProducts),
           sub: `${stats.totalCategories} categories`,
           href: `${basePath}/products`,
@@ -68,15 +70,15 @@ export function InventoryDashboardView({
           accent: "bg-indigo-50 text-indigo-600",
         },
         {
-          label: "Low Stock Alerts",
+          label: tText("Low Stock Alerts"),
           value: String(stats.lowStockCount),
-          sub: "Below minimum threshold",
+          sub: tText("Below minimum threshold"),
           href: `${basePath}/products`,
           icon: FiAlertTriangle,
           accent: stats.lowStockCount > 0 ? "bg-rose-50 text-rose-600" : "bg-emerald-50 text-emerald-600",
         },
         {
-          label: "Pending Shipments",
+          label: tText("Pending Shipments"),
           value: String(stats.pendingShipmentsCount),
           sub: `${stats.totalSuppliers} active suppliers`,
           href: `${basePath}/shipments`,
@@ -84,25 +86,25 @@ export function InventoryDashboardView({
           accent: "bg-amber-50 text-amber-600",
         },
         {
-          label: "Warehouses",
+          label: tText("Warehouses"),
           value: String(stats.totalWarehouses),
-          sub: "Active facilities",
+          sub: tText("Active facilities"),
           href: `${basePath}/warehouses`,
           icon: FiMapPin,
           accent: "bg-emerald-50 text-emerald-600",
         },
         {
-          label: "Storage Bins",
+          label: tText("Storage Bins"),
           value: String(stats.totalLocations),
-          sub: "Zones, aisles & shelves",
+          sub: tText("Zones, aisles & shelves"),
           href: `${basePath}/warehouses`,
           icon: FiLayers,
           accent: "bg-sky-50 text-sky-600",
         },
         {
-          label: "Active Operators",
+          label: tText("Active Operators"),
           value: String(stats.totalUsers),
-          sub: "RBAC staff accounts",
+          sub: tText("RBAC staff accounts"),
           href: basePath === "/admin" ? "/admin/users" : `${basePath}/dashboard`,
           icon: FiUsers,
           accent: "bg-violet-50 text-violet-600",
@@ -124,7 +126,7 @@ export function InventoryDashboardView({
         actions={
           <Button variant="secondary" onClick={loadStats}>
             <FiRefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-            Refresh
+            {tText("Refresh")}
           </Button>
         }
       />
@@ -148,7 +150,7 @@ export function InventoryDashboardView({
             {/* Operational Priority Banner + Quick Actions */}
             <div className="no-print flex flex-col gap-3 rounded-xl border border-indigo-100 bg-gradient-to-r from-indigo-50/80 via-white to-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="text-sm text-slate-700">
-                <span className="font-semibold text-slate-900">Operational Snapshot:</span>{" "}
+                <span className="font-semibold text-slate-900">{tText("Operational Snapshot:")}</span>{" "}
                 <span className="font-semibold text-rose-600">{stats.lowStockCount}</span> SKU(s) need
                 replenishment and{" "}
                 <span className="font-semibold text-amber-700">{stats.pendingShipmentsCount}</span>{" "}
@@ -160,21 +162,21 @@ export function InventoryDashboardView({
                   className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700"
                 >
                   <FiTruck className="h-3.5 w-3.5" />
-                  Receive PO
+                  {tText("Receive PO")}
                 </Link>
                 <Link
                   href={`${basePath}/fulfillment`}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xs transition hover:border-indigo-300 hover:text-indigo-700"
                 >
                   <FiPackage className="h-3.5 w-3.5" />
-                  Pick Lists
+                  {tText("Pick Lists")}
                 </Link>
                 <Link
                   href={`${basePath}/cycle-counts`}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xs transition hover:border-indigo-300 hover:text-indigo-700"
                 >
                   <FiLayers className="h-3.5 w-3.5" />
-                  Cycle Counts
+                  {tText("Cycle Counts")}
                 </Link>
               </div>
             </div>

@@ -5,7 +5,7 @@ import { FiEdit2, FiPlus, FiTrash2, FiX } from "react-icons/fi";
 import { PageHeader } from "@/components/ui";
 import { StatusBadge } from "@/components/StatusBadge";
 import { apiFetch } from "@/lib/api";
-import { Role, UserDTO, UserStatus } from "@/lib/types";
+import { Role, SupplierDTO, UserDTO, UserStatus, WarehouseDTO } from "@/lib/types";
 
 const EMPTY_USER = {
   username: "",
@@ -15,10 +15,14 @@ const EMPTY_USER = {
   phone: "",
   role: "WAREHOUSE_STAFF" as Role,
   status: "ACTIVE" as UserStatus,
+  supplierId: "",
+  assignedWarehouseId: "",
 };
 
 export function UsersView() {
   const [users, setUsers] = useState<UserDTO[]>([]);
+  const [warehouses, setWarehouses] = useState<WarehouseDTO[]>([]);
+  const [suppliers, setSuppliers] = useState<SupplierDTO[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
@@ -29,8 +33,14 @@ export function UsersView() {
     setLoading(true);
     setError(null);
     try {
-      const res = await apiFetch<UserDTO[]>("/api/users");
+      const [res, whRes, supRes] = await Promise.all([
+        apiFetch<UserDTO[]>("/api/users"),
+        apiFetch<WarehouseDTO[]>("/api/warehouses"),
+        apiFetch<SupplierDTO[]>("/api/suppliers"),
+      ]);
       setUsers(res.data);
+      setWarehouses(whRes.data);
+      setSuppliers(supRes.data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load users (Admin access required)");
     } finally {
@@ -49,6 +59,8 @@ export function UsersView() {
       const payload = {
         ...form,
         password: form.password || undefined,
+        supplierId: form.supplierId ? Number(form.supplierId) : null,
+        assignedWarehouseId: form.assignedWarehouseId ? Number(form.assignedWarehouseId) : null,
       };
       if (editingId) {
         await apiFetch(`/api/users/${editingId}`, {
@@ -150,6 +162,10 @@ export function UsersView() {
                               phone: u.phone || "",
                               role: u.role,
                               status: u.status,
+                              supplierId: u.supplierId ? String(u.supplierId) : "",
+                              assignedWarehouseId: u.assignedWarehouseId
+                                ? String(u.assignedWarehouseId)
+                                : "",
                             });
                             setModalOpen(true);
                           }}
@@ -226,6 +242,7 @@ export function UsersView() {
                     <option value="ADMIN">ADMIN</option>
                     <option value="MANAGER">MANAGER</option>
                     <option value="WAREHOUSE_STAFF">WAREHOUSE_STAFF</option>
+                    <option value="SUPPLIER">SUPPLIER</option>
                   </select>
                 </div>
                 <div>
@@ -238,6 +255,42 @@ export function UsersView() {
                     <option value="ACTIVE">ACTIVE</option>
                     <option value="INACTIVE">INACTIVE</option>
                     <option value="SUSPENDED">SUSPENDED</option>
+                  </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    Assigned Branch / Warehouse
+                  </label>
+                  <select
+                    value={form.assignedWarehouseId}
+                    onChange={(e) => setForm({ ...form, assignedWarehouseId: e.target.value })}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                  >
+                    <option value="">All Branches</option>
+                    {warehouses.map((w) => (
+                      <option key={w.id} value={w.id}>
+                        {w.code} — {w.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    Linked Supplier (for Vendor)
+                  </label>
+                  <select
+                    value={form.supplierId}
+                    onChange={(e) => setForm({ ...form, supplierId: e.target.value })}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                  >
+                    <option value="">None</option>
+                    {suppliers.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>

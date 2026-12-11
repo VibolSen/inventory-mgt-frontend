@@ -1,14 +1,21 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --background: #f8fafc;
   --foreground: #0f172a;
 }
 
+html.dark {
+  --background: #0b1120;
+  --foreground: #f1f5f9;
+  color-scheme: dark;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-geist-sans), var(--font-kantumruy-pro);
   --font-mono: var(--font-geist-mono);
 }
 
@@ -19,7 +26,216 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-geist-sans), var(--font-kantumruy-pro), system-ui, -apple-system, sans-serif;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+html[lang="km"] body {
+  font-family: var(--font-kantumruy-pro), var(--font-geist-sans), system-ui, sans-serif;
+  line-height: 1.65;
+}
+
+/* ============================================================================
+   System-Wide Dark Mode Surface, Typography, Form & Status Overrides
+   Applies cleanly across all 61 routes, 21 views, modals, drawers & tables.
+   ============================================================================ */
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/70,
+html.dark .bg-slate-50\/80 {
+  background-color: #0b1120 !important;
+}
+
+html.dark .bg-white,
+html.dark .bg-white\/95 {
+  background-color: #111827 !important;
+}
+
+html.dark .bg-slate-100,
+html.dark .bg-slate-100\/80 {
+  background-color: #1e293b !important;
+}
+
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-50\/70:hover,
+html.dark .hover\:bg-slate-100:hover,
+html.dark .hover\:bg-slate-100\/80:hover {
+  background-color: #1e293b !important;
+}
+
+html.dark .border-slate-200,
+html.dark .border-slate-200\/80 {
+  border-color: #1f2937 !important;
+}
+
+html.dark .border-slate-100 {
+  border-color: #1e293b !important;
+}
+
+html.dark .border-slate-300 {
+  border-color: #334155 !important;
+}
+
+html.dark .divide-slate-100 > :not(:last-child),
+html.dark .divide-slate-200 > :not(:last-child) {
+  border-color: #1f2937 !important;
+}
+
+html.dark .ring-slate-200 {
+  --tw-ring-color: #334155 !important;
+}
+
+/* Typography in Dark Mode */
+html.dark .text-slate-900 {
+  color: #f8fafc !important;
+}
+html.dark .text-slate-800 {
+  color: #f1f5f9 !important;
+}
+html.dark .text-slate-700 {
+  color: #e2e8f0 !important;
+}
+html.dark .text-slate-600 {
+  color: #cbd5e1 !important;
+}
+html.dark .text-slate-500 {
+  color: #94a3b8 !important;
+}
+html.dark .text-slate-400 {
+  color: #64748b !important;
+}
+html.dark .hover\:text-slate-900:hover,
+html.dark .hover\:text-slate-800:hover {
+  color: #f8fafc !important;
+}
+
+/* Soft Accent Surfaces & Badges in Dark Mode */
+html.dark .bg-indigo-50,
+html.dark .bg-indigo-50\/90,
+html.dark .bg-indigo-50\/80,
+html.dark .bg-indigo-50\/25,
+html.dark .hover\:bg-indigo-50:hover,
+html.dark .hover\:bg-indigo-50\/40:hover {
+  background-color: rgba(99, 102, 241, 0.16) !important;
+}
+html.dark .text-indigo-700,
+html.dark .text-indigo-600 {
+  color: #a5b4fc !important;
+}
+html.dark .border-indigo-200,
+html.dark .border-indigo-100 {
+  border-color: rgba(99, 102, 241, 0.35) !important;
+}
+
+html.dark .bg-emerald-50,
+html.dark .hover\:bg-emerald-50:hover {
+  background-color: rgba(16, 185, 129, 0.15) !important;
+}
+html.dark .text-emerald-700,
+html.dark .text-emerald-600 {
+  color: #6ee7b7 !important;
+}
+html.dark .border-emerald-200 {
+  border-color: rgba(16, 185, 129, 0.35) !important;
+}
+
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/60 {
+  background-color: rgba(245, 158, 11, 0.15) !important;
+}
+html.dark .text-amber-900,
+html.dark .text-amber-700,
+html.dark .text-amber-600 {
+  color: #fcd34d !important;
+}
+html.dark .border-amber-200 {
+  border-color: rgba(245, 158, 11, 0.35) !important;
+}
+
+html.dark .bg-rose-50,
+html.dark .hover\:bg-rose-50:hover {
+  background-color: rgba(244, 63, 94, 0.15) !important;
+}
+html.dark .text-rose-700,
+html.dark .text-rose-600 {
+  color: #fda4af !important;
+}
+html.dark .border-rose-200 {
+  border-color: rgba(244, 63, 94, 0.35) !important;
+}
+
+html.dark .bg-sky-50 {
+  background-color: rgba(14, 165, 233, 0.15) !important;
+}
+html.dark .text-sky-700,
+html.dark .text-sky-600 {
+  color: #7dd3fc !important;
+}
+html.dark .border-sky-200 {
+  border-color: rgba(14, 165, 233, 0.35) !important;
+}
+
+html.dark .bg-teal-50 {
+  background-color: rgba(20, 184, 166, 0.15) !important;
+}
+html.dark .text-teal-700 {
+  color: #5eead4 !important;
+}
+html.dark .border-teal-200 {
+  border-color: rgba(20, 184, 166, 0.35) !important;
+}
+
+html.dark .bg-violet-50 {
+  background-color: rgba(139, 92, 246, 0.15) !important;
+}
+html.dark .text-violet-700,
+html.dark .text-violet-600 {
+  color: #c4b5fd !important;
+}
+html.dark .border-violet-200 {
+  border-color: rgba(139, 92, 246, 0.35) !important;
+}
+
+/* Soft Gradient Banners in Dark Mode */
+html.dark .bg-gradient-to-r.from-indigo-50\/80,
+html.dark .bg-gradient-to-br.from-indigo-50 {
+  background-image: linear-gradient(135deg, rgba(49, 46, 129, 0.35), #111827, rgba(12, 74, 110, 0.25)) !important;
+}
+
+/* Form Controls in Dark Mode */
+html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark select,
+html.dark textarea {
+  background-color: #0f172a !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #64748b !important;
+}
+
+/* Recharts Tooltips & Grid in Dark Mode */
+html.dark .recharts-default-tooltip {
+  background-color: #0f172a !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+html.dark .recharts-cartesian-grid line {
+  stroke: #1f2937 !important;
+}
+html.dark .recharts-text {
+  fill: #94a3b8 !important;
+}
+
+/* Keep scannable Barcode / QR label previews always crisp black-on-white */
+html.dark .label-preview-light {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+html.dark .label-preview-light * {
+  color: #0f172a !important;
 }
 
 @media print {
@@ -30,7 +246,10 @@ body {
   nav {
     display: none !important;
   }
-  body {
+  body,
+  html.dark body,
+  html.dark .bg-white,
+  html.dark .bg-slate-50 {
     background: #ffffff !important;
     color: #000000 !important;
   }

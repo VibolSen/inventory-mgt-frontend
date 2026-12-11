@@ -1,17 +1,27 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
-import { FiEdit2, FiPlus, FiPrinter, FiSearch, FiTrash2, FiX } from "react-icons/fi";
-import { ConfirmDialog, LabelPrintModal, LabelTarget, PageHeader, useToast } from "@/components/ui";
+import { FiEdit2, FiEye, FiMapPin, FiPackage, FiPlus, FiPrinter, FiSearch, FiTrash2, FiX } from "react-icons/fi";
+import { Button, ConfirmDialog, DetailDrawer, LabelPrintModal, LabelTarget, PageHeader, useToast } from "@/components/ui";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useAuth } from "@/components/AuthProvider";
-import { apiFetch, formatCurrency } from "@/lib/api";
-import { CategoryDTO, ProductDTO, ProductStatus, SupplierDTO } from "@/lib/types";
+import { useI18n } from "@/components/I18nProvider";
+import { apiFetch, formatCurrency, formatDateTime } from "@/lib/api";
+import {
+  CategoryDTO,
+  InventoryBalanceDTO,
+  ProductDTO,
+  ProductStatus,
+  StockTransactionDTO,
+  SupplierDTO,
+} from "@/lib/types";
 
 interface ProductFormState {
   sku: string;
   name: string;
+  nameKm: string;
   description: string;
+  descriptionKm: string;
   barcode: string;
   unitPrice: string;
   costPrice: string;
@@ -30,7 +40,9 @@ interface ProductFormState {
 const EMPTY_FORM: ProductFormState = {
   sku: "",
   name: "",
+  nameKm: "",
   description: "",
+  descriptionKm: "",
   barcode: "",
   unitPrice: "0",
   costPrice: "0",
@@ -48,10 +60,34 @@ const EMPTY_FORM: ProductFormState = {
 
 export function ProductsView() {
   const { hasRole } = useAuth();
+  const { tText, pickLang } = useI18n();
   const toast = useToast();
   const isAdmin = hasRole("ADMIN");
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
   const [labelTarget, setLabelTarget] = useState<LabelTarget | null>(null);
+  const [detailProduct, setDetailProduct] = useState<ProductDTO | null>(null);
+  const [detailBalances, setDetailBalances] = useState<InventoryBalanceDTO[]>([]);
+  const [detailTxns, setDetailTxns] = useState<StockTransactionDTO[]>([]);
+  const [loadingDetail, setLoadingDetail] = useState(false);
+
+  const openDetail = useCallback(async (product: ProductDTO) => {
+    setDetailProduct(product);
+    setDetailBalances([]);
+    setDetailTxns([]);
+    setLoadingDetail(true);
+    try {
+      const [balRes, txRes] = await Promise.all([
+        apiFetch<InventoryBalanceDTO[]>(`/api/warehouses/balances?productId=${product.id}`),
+        apiFetch<StockTransactionDTO[]>(`/api/stock/transactions?productId=${product.id}`),
+      ]);
+      setDetailBalances(balRes.data || []);
+      setDetailTxns((txRes.data || []).slice(0, 6));
+    } catch {
+      // keep drawer open with base product info even if secondary queries fail
+    } finally {
+      setLoadingDetail(false);
+    }
+  }, []);
 
   const [products, setProducts] = useState<ProductDTO[]>([]);
   const [categories, setCategories] = useState<CategoryDTO[]>([]);
@@ -113,7 +149,9 @@ export function ProductsView() {
     setForm({
       sku: p.sku,
       name: p.name,
+      nameKm: p.nameKm || "",
       description: p.description || "",
+      descriptionKm: p.descriptionKm || "",
       barcode: p.barcode || "",
       unitPrice: String(p.unitPrice),
       costPrice: String(p.costPrice),
@@ -139,7 +177,9 @@ export function ProductsView() {
       const payload = {
         sku: form.sku,
         name: form.name,
+        nameKm: form.nameKm || null,
         description: form.description || null,
+        descriptionKm: form.descriptionKm || null,
         barcode: form.barcode || null,
         unitPrice: Number(form.unitPrice),
         costPrice: Number(form.costPrice),
@@ -200,7 +240,7 @@ export function ProductsView() {
             onClick={openCreate}
             className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700">
             <FiPlus className="h-4 w-4" />
-            New Product
+            {tText("New Product")}
           </button>
         )
       }
@@ -277,7 +317,11 @@ export function ProductsView() {
                 </tr>
               ) : (
                 products.map((p) => (
-                  <tr key={p.id} className="hover:bg-slate-50/70">
+                  <tr
+                    key={p.id}
+                    onClick={() => openDetail(p)}
+                    className="cursor-pointer hover:bg-indigo-50/40"
+                  >
                     <td className="px-5 py-3">
                       <p className="font-mono text-xs font-semibold text-slate-800">{p.sku}</p>
                       {p.barcode && (
@@ -285,7 +329,7 @@ export function ProductsView() {
                       )}
                     </td>
                     <td className="px-4 py-3">
-                      <p className="font-medium text-slate-900">{p.name}</p>
+                      <p className="font-medium text-slate-900">{pickLang(p.name, p.nameKm)}</p>
                       {p.supplierName && (
                         <p className="text-xs text-slate-400">{p.supplierName}</p>
                       )}
@@ -310,8 +354,16 @@ export function ProductsView() {
                     <td className="px-4 py-3">
                       <StatusBadge status={p.status} />
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-3 text-right" onClick={(e) => e.stopPropagation()}>
                       <div className="inline-flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => openDetail(p)}
+                          className="rounded-lg p-1.5 text-slate-500 hover:bg-indigo-50 hover:text-indigo-600"
+                          title={tText("View Details")}
+                        >
+                          <FiEye className="h-4 w-4" />
+                        </button>
                         <button
                           type="button"
                           onClick={() =>
@@ -390,12 +442,44 @@ export function ProductsView() {
                   className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 />
               </div>
-              <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Name *</label>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">Name (EN) *</label>
                 <input
                   required
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Name (ខ្មែរ / KM)
+                </label>
+                <input
+                  placeholder="ឈ្មោះផលិតផលជាភាសាខ្មែរ"
+                  value={form.nameKm}
+                  onChange={(e) => setForm({ ...form, nameKm: e.target.value })}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Description (EN)
+                </label>
+                <input
+                  value={form.description}
+                  onChange={(e) => setForm({ ...form, description: e.target.value })}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Description (ខ្មែរ / KM)
+                </label>
+                <input
+                  placeholder="ការពិពណ៌នាជាភាសាខ្មែរ"
+                  value={form.descriptionKm}
+                  onChange={(e) => setForm({ ...form, descriptionKm: e.target.value })}
                   className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 />
               </div>
@@ -564,6 +648,243 @@ export function ProductsView() {
         danger
       />
       <LabelPrintModal target={labelTarget} onClose={() => setLabelTarget(null)} />
+
+      {/* Product Detail Slide-Over Drawer */}
+      <DetailDrawer
+        open={detailProduct !== null}
+        onClose={() => setDetailProduct(null)}
+        title={detailProduct ? pickLang(detailProduct.name, detailProduct.nameKm) : "Product Details"}
+        subtitle={
+          detailProduct
+            ? `SKU: ${detailProduct.sku}${detailProduct.barcode ? ` • Barcode: ${detailProduct.barcode}` : ""}`
+            : undefined
+        }
+        badge={detailProduct ? <StatusBadge status={detailProduct.status} /> : undefined}
+        footer={
+          detailProduct && (
+            <>
+              <Button variant="secondary" onClick={() => setDetailProduct(null)}>
+                Close
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={() =>
+                  setLabelTarget({
+                    kind: "product",
+                    id: detailProduct.id,
+                    title: detailProduct.name,
+                    code: detailProduct.barcode || detailProduct.sku,
+                    subtitle: `SKU: ${detailProduct.sku}`,
+                    meta: `${detailProduct.unitOfMeasure} • ${formatCurrency(detailProduct.unitPrice)}`,
+                  })
+                }
+              >
+                <FiPrinter className="h-4 w-4" />
+                Print Label
+              </Button>
+              {isAdmin && (
+                <Button
+                  onClick={() => {
+                    const target = detailProduct;
+                    setDetailProduct(null);
+                    openEdit(target);
+                  }}
+                >
+                  <FiEdit2 className="h-4 w-4" />
+                  Edit Product
+                </Button>
+              )}
+            </>
+          )
+        }
+      >
+        {detailProduct && (() => {
+          const marginAmt = Number(detailProduct.unitPrice) - Number(detailProduct.costPrice);
+          const marginPct =
+            Number(detailProduct.unitPrice) > 0
+              ? (marginAmt / Number(detailProduct.unitPrice)) * 100
+              : 0;
+          return (
+            <div className="space-y-5">
+              {/* Description & Metadata */}
+              <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                {(detailProduct.description || detailProduct.descriptionKm) && (
+                  <p className="mb-3 text-xs leading-relaxed text-slate-600">
+                    {pickLang(detailProduct.description, detailProduct.descriptionKm)}
+                  </p>
+                )}
+                <div className="grid grid-cols-2 gap-3 text-xs">
+                  <div>
+                    <p className="text-[11px] text-slate-400">Category</p>
+                    <p className="font-semibold text-slate-800">{detailProduct.categoryName || "—"}</p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] text-slate-400">Supplier</p>
+                    <p className="font-semibold text-slate-800">{detailProduct.supplierName || "—"}</p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] text-slate-400">Unit / Lead Time</p>
+                    <p className="font-semibold text-slate-800">
+                      {detailProduct.unitOfMeasure} • {detailProduct.leadTimeDays ?? 7}d lead
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] text-slate-400">Last Updated</p>
+                    <p className="font-semibold text-slate-800">
+                      {detailProduct.updatedAt ? formatDateTime(detailProduct.updatedAt) : "—"}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Pricing & Margin */}
+              <div>
+                <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+                  {tText("Pricing & Margin")}
+                </h3>
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="rounded-xl border border-slate-200 bg-white p-3">
+                    <p className="text-[11px] text-slate-400">Unit Price</p>
+                    <p className="mt-0.5 text-base font-bold text-slate-900">
+                      {formatCurrency(detailProduct.unitPrice)}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-slate-200 bg-white p-3">
+                    <p className="text-[11px] text-slate-400">Cost Price</p>
+                    <p className="mt-0.5 text-base font-bold text-slate-700">
+                      {formatCurrency(detailProduct.costPrice)}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-slate-200 bg-white p-3">
+                    <p className="text-[11px] text-slate-400">Gross Margin</p>
+                    <p
+                      className={`mt-0.5 text-base font-bold ${
+                        marginPct >= 20 ? "text-emerald-600" : "text-amber-600"
+                      }`}
+                    >
+                      {marginPct.toFixed(1)}%
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Stock & Reorder Policy */}
+              <div>
+                <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+                  {tText("Stock & Reorder Policy")}
+                </h3>
+                <div className="grid grid-cols-4 gap-2.5 text-center">
+                  <div className="rounded-xl border border-slate-200 bg-white p-3">
+                    <p className="text-[11px] text-slate-400">On Hand</p>
+                    <p
+                      className={`mt-0.5 text-lg font-bold ${
+                        detailProduct.lowStock ? "text-rose-600" : "text-slate-900"
+                      }`}
+                    >
+                      {detailProduct.stockQuantity}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-slate-200 bg-white p-3">
+                    <p className="text-[11px] text-slate-400">Min Stock</p>
+                    <p className="mt-0.5 text-lg font-bold text-slate-700">
+                      {detailProduct.minStockLevel}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-slate-200 bg-white p-3">
+                    <p className="text-[11px] text-slate-400">Reorder Pt</p>
+                    <p className="mt-0.5 text-lg font-bold text-indigo-600">
+                      {detailProduct.reorderPoint ?? "—"}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-slate-200 bg-white p-3">
+                    <p className="text-[11px] text-slate-400">Max Cap</p>
+                    <p className="mt-0.5 text-lg font-bold text-slate-700">
+                      {detailProduct.maxStockLevel ?? "—"}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Multi-Location Bin Stock */}
+              <div>
+                <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">
+                  <FiMapPin className="h-3.5 w-3.5" />
+                  {tText("Multi-Location Bin Stock")}
+                </h3>
+                {loadingDetail ? (
+                  <div className="h-16 animate-pulse rounded-xl bg-slate-100" />
+                ) : detailBalances.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-slate-200 px-4 py-3 text-xs text-slate-400">
+                    No warehouse bin allocations recorded for this SKU yet.
+                  </p>
+                ) : (
+                  <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+                    {detailBalances.map((b) => (
+                      <div key={b.id} className="flex items-center justify-between px-3.5 py-2.5 text-xs">
+                        <div>
+                          <p className="font-mono font-semibold text-slate-800">{b.locationCode}</p>
+                          <p className="text-[11px] text-slate-400">{b.warehouseName}</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-semibold text-slate-900">
+                            {b.availableToPromiseQty} ATP <span className="font-normal text-slate-400">/ {b.onHandQty} on hand</span>
+                          </p>
+                          {b.reservedQty > 0 && (
+                            <p className="text-[11px] text-amber-600">{b.reservedQty} reserved</p>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Recent Stock Movements */}
+              <div>
+                <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">
+                  <FiPackage className="h-3.5 w-3.5" />
+                  {tText("Recent Stock Movements")}
+                </h3>
+                {loadingDetail ? (
+                  <div className="h-20 animate-pulse rounded-xl bg-slate-100" />
+                ) : detailTxns.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-slate-200 px-4 py-3 text-xs text-slate-400">
+                    No stock movement history recorded yet.
+                  </p>
+                ) : (
+                  <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+                    {detailTxns.map((tx) => (
+                      <div key={tx.id} className="flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <StatusBadge status={tx.type} />
+                            <span className="truncate text-slate-600">{tx.reasonCode || tx.notes || "—"}</span>
+                          </div>
+                          <p className="mt-0.5 text-[11px] text-slate-400">
+                            {tx.createdAt ? formatDateTime(tx.createdAt) : "—"}
+                          </p>
+                        </div>
+                        <div className="shrink-0 text-right">
+                          <p
+                            className={`font-mono font-bold ${
+                              tx.quantityChanged >= 0 ? "text-emerald-600" : "text-rose-600"
+                            }`}
+                          >
+                            {tx.quantityChanged >= 0 ? `+${tx.quantityChanged}` : tx.quantityChanged}
+                          </p>
+                          <p className="font-mono text-[10px] text-slate-400">
+                            {tx.beforeBalance ?? "—"} → {tx.balanceAfter}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })()}
+      </DetailDrawer>
     </div>
   );
 }

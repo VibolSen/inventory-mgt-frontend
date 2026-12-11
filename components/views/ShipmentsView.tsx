@@ -12,9 +12,10 @@ import {
   FiTruck,
   FiX,
 } from "react-icons/fi";
-import { PageHeader } from "@/components/ui";
+import { ConfirmDialog, PageHeader } from "@/components/ui";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useAuth } from "@/components/AuthProvider";
+import { useI18n } from "@/components/I18nProvider";
 import { apiFetch, formatCurrency, formatDateTime } from "@/lib/api";
 import {
   PoScanMatchResponse,
@@ -36,8 +37,23 @@ interface CheckInInputRow {
 
 export function ShipmentsView() {
   const { hasRole } = useAuth();
+  const { tText } = useI18n();
   const isAdmin = hasRole("ADMIN");
   const canReceive = hasRole("ADMIN", "WAREHOUSE_STAFF");
+  const canCancel = hasRole("ADMIN", "MANAGER");
+  const [cancelShipmentId, setCancelShipmentId] = useState<number | null>(null);
+
+  const confirmCancelShipment = async () => {
+    if (!cancelShipmentId) return;
+    setError(null);
+    try {
+      await apiFetch(`/api/shipments/${cancelShipmentId}/cancel`, { method: "POST" });
+      setCancelShipmentId(null);
+      await loadData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to cancel shipment");
+    }
+  };
 
   const [tab, setTab] = useState<TabKey>("shipments");
   const [shipments, setShipments] = useState<ShipmentDTO[]>([]);
@@ -268,7 +284,7 @@ export function ShipmentsView() {
               }}
               className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
             >
-              <FiPlus className="h-4 w-4" /> New Shipment
+              <FiPlus className="h-4 w-4" /> {tText("New Shipment")}
             </button>
           </div>
         )
@@ -356,12 +372,21 @@ export function ShipmentsView() {
                         </>
                       )}
                     </div>
-                    {canReceive && s.status !== "FULLY_RECEIVED" && (
+                    {canReceive && s.status !== "FULLY_RECEIVED" && s.status !== "CANCELLED" && (
                       <button
                         onClick={() => openCheckIn(s)}
                         className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
                       >
                         <FiCheckSquare className="h-3.5 w-3.5" /> Scan & Check In
+                      </button>
+                    )}
+                    {canCancel && s.status === "PENDING" && (
+                      <button
+                        type="button"
+                        onClick={() => setCancelShipmentId(s.id)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                      >
+                        <FiX className="h-3.5 w-3.5" /> {tText("Cancel")}
                       </button>
                     )}
                   </div>
@@ -941,6 +966,15 @@ export function ShipmentsView() {
           </div>
         </div>
       )}
+      <ConfirmDialog
+        open={cancelShipmentId !== null}
+        onClose={() => setCancelShipmentId(null)}
+        onConfirm={confirmCancelShipment}
+        title="Cancel Shipment"
+        message="Cancel this pending purchase order shipment? Only shipments with zero received items can be cancelled."
+        confirmLabel="Confirm"
+        danger
+      />
     </div>
   );
 }
