@@ -79,6 +79,7 @@ export async function apiFetch<T>(
       return apiFetch<T>(path, options, false);
     }
     if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = "/login";
     }
   }
